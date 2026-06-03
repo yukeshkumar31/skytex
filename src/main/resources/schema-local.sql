@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS rolls (
+    roll_id VARCHAR(255) PRIMARY KEY,
+    job_id BIGINT NOT NULL,
+    meters DECIMAL(10, 2) NOT NULL,
+    status VARCHAR(50) NOT NULL
+);
