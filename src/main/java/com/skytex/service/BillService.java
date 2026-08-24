@@ -2,19 +2,25 @@ package com.skytex.service;
 
 import com.skytex.controller.BillApproveRequest;
 import com.skytex.controller.BillLineResponse;
+import com.skytex.controller.BillPaymentResponse;
 import com.skytex.controller.BillResponse;
 import com.skytex.controller.BillSignRequest;
+import com.skytex.controller.CreateBillPaymentRequest;
 import com.skytex.controller.CreateBillRequest;
 import com.skytex.controller.PaavuMetersSummaryResponse;
+import com.skytex.entity.BankAccount;
 import com.skytex.entity.Bill;
 import com.skytex.entity.BillIdSequence;
 import com.skytex.entity.BillLine;
 import com.skytex.entity.BillPaavu;
+import com.skytex.entity.BillPayment;
 import com.skytex.entity.Customer;
 import com.skytex.entity.Paavu;
+import com.skytex.repository.BankAccountRepository;
 import com.skytex.repository.BillIdSequenceRepository;
 import com.skytex.repository.BillLineRepository;
 import com.skytex.repository.BillPaavuRepository;
+import com.skytex.repository.BillPaymentRepository;
 import com.skytex.repository.BillRepository;
 import com.skytex.repository.CustomerRepository;
 import com.skytex.repository.PaavuRepository;
@@ -29,6 +35,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -48,7 +55,9 @@ public class BillService {
     private final BillRepository billRepository;
     private final BillPaavuRepository billPaavuRepository;
     private final BillLineRepository billLineRepository;
+    private final BillPaymentRepository billPaymentRepository;
     private final BillIdSequenceRepository billIdSequenceRepository;
+    private final BankAccountRepository bankAccountRepository;
     private final CustomerRepository customerRepository;
     private final PaavuRepository paavuRepository;
     private final PaavuCutService paavuCutService;
@@ -58,7 +67,9 @@ public class BillService {
             BillRepository billRepository,
             BillPaavuRepository billPaavuRepository,
             BillLineRepository billLineRepository,
+            BillPaymentRepository billPaymentRepository,
             BillIdSequenceRepository billIdSequenceRepository,
+            BankAccountRepository bankAccountRepository,
             CustomerRepository customerRepository,
             PaavuRepository paavuRepository,
             PaavuCutService paavuCutService,
@@ -66,7 +77,9 @@ public class BillService {
         this.billRepository = billRepository;
         this.billPaavuRepository = billPaavuRepository;
         this.billLineRepository = billLineRepository;
+        this.billPaymentRepository = billPaymentRepository;
         this.billIdSequenceRepository = billIdSequenceRepository;
+        this.bankAccountRepository = bankAccountRepository;
         this.customerRepository = customerRepository;
         this.paavuRepository = paavuRepository;
         this.paavuCutService = paavuCutService;
@@ -318,6 +331,86 @@ public class BillService {
         return toResponse(bill);
     }
 
+    @Transactional
+    public BillResponse addPayment(String billNo, CreateBillPaymentRequest request) {
+        Bill bill = requireBill(billNo);
+        if (!List.of(Bill.APPROVED, Bill.PARTIAL_PAID, Bill.PAID).contains(bill.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Record payments after customer approval.");
+        }
+        if (request.getAmount() == null || request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Payment amount must be greater than zero.");
+        }
+
+        Long bankAccountId = request.getBankAccountId();
+        if (bankAccountId == null) {
+            bankAccountId = bill.getBankAccountId();
+        }
+        if (bankAccountId == null) {
+            bankAccountId = bankAccountRepository.findFirstByDefaultAccountTrue()
+                    .map(BankAccount::getId)
+                    .orElse(null);
+        }
+        if (bankAccountId != null) {
+            bankAccountRepository.findById(bankAccountId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bank account not found."));
+            if (bill.getBankAccountId() == null) {
+                bill.setBankAccountId(bankAccountId);
+            }
+        }
+
+        BillPayment payment = new BillPayment();
+        payment.setBillId(bill.getId());
+        payment.setBankAccountId(bankAccountId);
+        payment.setAmount(request.getAmount().setScale(2, RoundingMode.HALF_UP));
+        payment.setPaidOn(request.getPaidOn() == null ? LocalDate.now() : request.getPaidOn());
+        payment.setReferenceNo(StringUtils.hasText(request.getReferenceNo()) ? request.getReferenceNo().trim() : null);
+        payment.setNotes(StringUtils.hasText(request.getNotes()) ? request.getNotes().trim() : null);
+        payment.setReconciled(false);
+        payment.setCreatedAt(Instant.now());
+        billPaymentRepository.save(payment);
+
+        refreshPaymentStatus(bill);
+        billRepository.save(bill);
+        rollEventService.logPaavuEvent(
+                RollEventService.BILL_PAYMENT,
+                bill.getBillNo(),
+                bill.getId(),
+                "Payment " + payment.getAmount() + " on bill " + bill.getBillNo()
+                        + (payment.getReferenceNo() != null ? " ref " + payment.getReferenceNo() : ""));
+        return toResponse(bill);
+    }
+
+    @Transactional
+    public BillResponse reconcilePayment(String billNo, Long paymentId) {
+        Bill bill = requireBill(billNo);
+        BillPayment payment = billPaymentRepository.findById(paymentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment not found."));
+        if (!Objects.equals(payment.getBillId(), bill.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Payment does not belong to this bill.");
+        }
+        payment.setReconciled(true);
+        billPaymentRepository.save(payment);
+
+        List<BillPayment> payments = billPaymentRepository.findByBillIdOrderByPaidOnDescIdDesc(bill.getId());
+        boolean allReconciled = !payments.isEmpty() && payments.stream().allMatch(BillPayment::isReconciled);
+        BigDecimal paid = billPaymentRepository.sumAmountByBillId(bill.getId());
+        BigDecimal total = billLineRepository.findByBillIdOrderByIdAsc(bill.getId()).stream()
+                .map(BillLine::getLineAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (allReconciled && paid.compareTo(total) >= 0) {
+            bill.setStatus(Bill.RECONCILED);
+            billRepository.save(bill);
+        }
+        rollEventService.logPaavuEvent(
+                RollEventService.BILL_RECONCILED,
+                bill.getBillNo(),
+                bill.getId(),
+                "Payment #" + paymentId + " reconciled on bill " + bill.getBillNo());
+        return toResponse(bill);
+    }
+
     public static String formatBillNo(long id) {
         return String.format("BILL-%03d", id);
     }
@@ -354,9 +447,53 @@ public class BillService {
         response.setTotalBillableMeters(totalBillable);
         response.setTotalCutCost(totalCutCost);
         response.setTotalAmount(totalAmount);
+
+        List<BillPayment> payments = billPaymentRepository.findByBillIdOrderByPaidOnDescIdDesc(bill.getId());
+        BigDecimal paidTotal = payments.stream()
+                .map(BillPayment::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal balance = totalAmount.subtract(paidTotal);
+        if (balance.compareTo(BigDecimal.ZERO) < 0) {
+            balance = BigDecimal.ZERO;
+        }
+        response.setPaidTotal(paidTotal);
+        response.setBalanceDue(balance);
+        response.setPayments(payments.stream().map(this::toPaymentResponse).toList());
+
         response.setPaavuIds(links.stream().map(BillPaavu::getPaavuId).toList());
         response.setLines(lineResponses);
         return response;
+    }
+
+    private BillPaymentResponse toPaymentResponse(BillPayment payment) {
+        BillPaymentResponse response = new BillPaymentResponse();
+        response.setId(payment.getId());
+        response.setBankAccountId(payment.getBankAccountId());
+        if (payment.getBankAccountId() != null) {
+            bankAccountRepository.findById(payment.getBankAccountId())
+                    .ifPresent(account -> response.setBankName(account.getBankName()));
+        }
+        response.setAmount(payment.getAmount());
+        response.setPaidOn(payment.getPaidOn());
+        response.setReferenceNo(payment.getReferenceNo());
+        response.setNotes(payment.getNotes());
+        response.setReconciled(payment.isReconciled());
+        response.setCreatedAt(payment.getCreatedAt());
+        return response;
+    }
+
+    private void refreshPaymentStatus(Bill bill) {
+        BigDecimal paid = billPaymentRepository.sumAmountByBillId(bill.getId());
+        BigDecimal total = billLineRepository.findByBillIdOrderByIdAsc(bill.getId()).stream()
+                .map(BillLine::getLineAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (paid.compareTo(BigDecimal.ZERO) <= 0) {
+            bill.setStatus(Bill.APPROVED);
+        } else if (paid.compareTo(total) >= 0) {
+            bill.setStatus(Bill.PAID);
+        } else {
+            bill.setStatus(Bill.PARTIAL_PAID);
+        }
     }
 
     private BillLineResponse toLineResponse(BillLine line) {

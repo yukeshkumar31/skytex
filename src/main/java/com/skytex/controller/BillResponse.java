@@ -23,8 +23,11 @@ public class BillResponse {
     private BigDecimal totalBillableMeters;
     private BigDecimal totalCutCost;
     private BigDecimal totalAmount;
+    private BigDecimal paidTotal;
+    private BigDecimal balanceDue;
     private List<Long> paavuIds = new ArrayList<>();
     private List<BillLineResponse> lines = new ArrayList<>();
+    private List<BillPaymentResponse> payments = new ArrayList<>();
 
     public Long getId() {
         return id;
@@ -154,6 +157,22 @@ public class BillResponse {
         this.totalAmount = totalAmount;
     }
 
+    public BigDecimal getPaidTotal() {
+        return paidTotal;
+    }
+
+    public void setPaidTotal(BigDecimal paidTotal) {
+        this.paidTotal = paidTotal;
+    }
+
+    public BigDecimal getBalanceDue() {
+        return balanceDue;
+    }
+
+    public void setBalanceDue(BigDecimal balanceDue) {
+        this.balanceDue = balanceDue;
+    }
+
     public List<Long> getPaavuIds() {
         return paavuIds;
     }
@@ -168,5 +187,13 @@ public class BillResponse {
 
     public void setLines(List<BillLineResponse> lines) {
         this.lines = lines;
+    }
+
+    public List<BillPaymentResponse> getPayments() {
+        return payments;
+    }
+
+    public void setPayments(List<BillPaymentResponse> payments) {
+        this.payments = payments;
     }
 }

@@ -63,4 +63,18 @@ public class BillController {
             @RequestBody BillApproveRequest request) {
         return ResponseEntity.ok(billService.approve(billNo, request));
     }
+
+    @PostMapping("/{billNo}/payments")
+    public ResponseEntity<BillResponse> addPayment(
+            @PathVariable String billNo,
+            @RequestBody CreateBillPaymentRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(billService.addPayment(billNo, request));
+    }
+
+    @PostMapping("/{billNo}/payments/{paymentId}/reconcile")
+    public ResponseEntity<BillResponse> reconcilePayment(
+            @PathVariable String billNo,
+            @PathVariable Long paymentId) {
+        return ResponseEntity.ok(billService.reconcilePayment(billNo, paymentId));
+    }
 }

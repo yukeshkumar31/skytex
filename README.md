@@ -29,12 +29,12 @@ Customer yarn + design (**paavu**) → mount on **loom** → weave **rolls** →
 - [x] Paavu damage/cut-off API and meters summary (produced − cut = billable)
 - [x] Multi-paavu bill create / issue / owner sign API
 - [x] Customer approved meters on bill
+- [x] Bank accounts and payment reconcile
 
 ## Task list (next)
 
 - [ ] First-piece reject / remake API
 - [ ] Challan PDF / print payload
-- [ ] Bank payments and reconciliation
 - [ ] Yarn inventory aggregates
 - [ ] Auth / roles
 - [ ] Durable file storage + PostgreSQL migrations for production
