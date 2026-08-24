@@ -102,3 +102,10 @@ INSERT INTO bank_account_id_sequence (id, next_value) VALUES (1, 2);
 
 INSERT INTO bank_accounts (id, bank_name, account_name, account_number, ifsc, is_default, created_at)
 VALUES (1, 'Local Co-op Bank', 'Sky Textile', '123456789012', 'COOP0001234', TRUE, CURRENT_TIMESTAMP);
+
+INSERT INTO weaver_id_sequence (id, next_value) VALUES (1, 3);
+INSERT INTO salary_run_id_sequence (id, next_value) VALUES (1, 1);
+
+INSERT INTO weavers (id, weaver_code, name, phone, default_shift, shift_wage, active, notes, created_at) VALUES
+    (1, 'WVR-001', 'Ravi Kumar', '9876500001', 'DAY', 650.00, TRUE, 'Loom 1–2 day shift', CURRENT_TIMESTAMP),
+    (2, 'WVR-002', 'Senthil M', '9876500002', 'NIGHT', 700.00, TRUE, 'Night shift lead', CURRENT_TIMESTAMP);
