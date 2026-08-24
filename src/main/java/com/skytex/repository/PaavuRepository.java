@@ -10,4 +10,8 @@ public interface PaavuRepository extends JpaRepository<Paavu, Long> {
     List<Paavu> findAllByOrderByCreatedAtDesc();
 
     List<Paavu> findByStatusIn(List<String> statuses);
+
+    long countByCustomerId(Long customerId);
+
+    List<Paavu> findByCustomerId(Long customerId);
 }

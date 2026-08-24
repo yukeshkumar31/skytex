@@ -41,7 +41,7 @@ public class CatalogService {
         return new CatalogResponse(
                 loomService.list(),
                 designRepository.findAll(),
-                customerRepository.findAll(),
+                customerRepository.findAllByOrderByNameAsc(),
                 paavuService.listLoadable(),
                 clothImageService.list(),
                 nextRollId);

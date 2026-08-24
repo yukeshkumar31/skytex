@@ -24,11 +24,11 @@ Customer yarn + design (**paavu**) → mount on **loom** → weave **rolls** →
 - [x] First-piece flag and required design confirmation on first roll
 - [x] CORS for local Vite/Podman ports; Podman Dockerfile + compose
 - [x] Local H2 schema/seed for mill demo data
+- [x] Customer CRUD endpoints
 
 ## Task list (next)
 
 - [ ] First-piece reject / remake API
-- [ ] Customer CRUD endpoints
 - [ ] Challan PDF / print payload
 - [ ] Yarn inventory aggregates
 - [ ] Auth / roles
@@ -61,6 +61,7 @@ curl -s http://localhost:8080/api/catalog
 | GET | `/api/paavus/{id}` | Detail |
 | PATCH | `/api/paavus/{id}/status` | Floor status |
 | POST | `/api/paavus/{id}/yarn-receipts` | Yarn received |
+| GET/POST/PUT/DELETE | `/api/customers` | Customer master |
 | GET/POST | `/api/looms` | List / add loom |
 | POST | `/api/looms/{n}/load` \| `/unload` | Mount / unload paavu |
 | GET/POST | `/api/cloth-images` | Gallery / upload |

@@ -33,6 +33,9 @@ public class RollEventService {
     public static final String LOOM_LOADED = "LOOM_LOADED";
     public static final String LOOM_UNLOADED = "LOOM_UNLOADED";
     public static final String LOOM_CREATED = "LOOM_CREATED";
+    public static final String CUSTOMER_CREATED = "CUSTOMER_CREATED";
+    public static final String CUSTOMER_UPDATED = "CUSTOMER_UPDATED";
+    public static final String CUSTOMER_DELETED = "CUSTOMER_DELETED";
 
     private final RollEventRepository rollEventRepository;
 

@@ -1,6 +1,13 @@
 CREATE TABLE IF NOT EXISTS customers (
     id BIGINT PRIMARY KEY,
-    name VARCHAR(120) NOT NULL
+    name VARCHAR(120) NOT NULL,
+    phone VARCHAR(40),
+    notes VARCHAR(500)
+);
+
+CREATE TABLE IF NOT EXISTS customer_id_sequence (
+    id BIGINT PRIMARY KEY,
+    next_value BIGINT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS designs (

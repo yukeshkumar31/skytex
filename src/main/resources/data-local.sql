@@ -1,7 +1,9 @@
-INSERT INTO customers (id, name) VALUES
-    (1, 'Southern Textiles'),
-    (2, 'Metro Garments'),
-    (3, 'Coastal Weaves');
+INSERT INTO customers (id, name, phone, notes) VALUES
+    (1, 'Southern Textiles', '9876543210', 'Job-work weft/dobby'),
+    (2, 'Metro Garments', '9876501234', NULL),
+    (3, 'Coastal Weaves', NULL, 'Regular monthly orders');
+
+INSERT INTO customer_id_sequence (id, next_value) VALUES (1, 4);
 
 INSERT INTO designs (design_number, name, image_url) VALUES
     ('DSG-101', 'Floral Cotton', '/designs/dsg-101.svg'),
