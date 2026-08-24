@@ -30,11 +30,13 @@ Customer yarn + design (**paavu**) → mount on **loom** → weave **rolls** →
 - [x] Multi-paavu bill create / issue / owner sign API
 - [x] Customer approved meters on bill
 - [x] Bank accounts and payment reconcile
+- [x] Weaver master, shift attendance, and salary run APIs
 
 ## Task list (next)
 
 - [ ] First-piece reject / remake API
 - [ ] Challan PDF / print payload
+- [ ] Salary deductions and payslip export
 - [ ] Yarn inventory aggregates
 - [ ] Auth / roles
 - [ ] Durable file storage + PostgreSQL migrations for production
