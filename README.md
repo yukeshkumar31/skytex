@@ -1,62 +1,73 @@
-# skytex
+# skytex — Loom / fabric production API
 
-Loom and fabric production tracking system (Spring Boot + PostgreSQL).
+Spring Boot backend for Sky Textile mill operations (job-work weaving).
 
-## Phase 1: Get Roll by ID
+**Stack:** Spring Boot 3.4, Java 21, JPA, H2 (`local`) / PostgreSQL  
+**Local run:** `./podman-run.sh` or `mvn spring-boot:run -Dspring-boot.run.profiles=local`  
+**Author:** Yukesh
 
-Barcode scan API to fetch roll details by `roll_id`.
+JSON uses **snake_case**. IDs are sequential (`ROLL-xxx`, `PAAVU-xxx`, `DC-xxx`).
 
-### Run locally (H2 demo database)
+## Core mill loop
+
+Customer yarn + design (**paavu**) → mount on **loom** → weave **rolls** → first-piece warp/weft check → batch **delivery challan** by design.
+
+## Completed
+
+- [x] Roll CRUD: sequential IDs, create from loaded loom/paavu, status update
+- [x] Catalog: looms, designs, customers, loadable paavus, next roll id, cloth images
+- [x] Paavu APIs: create, list, detail, yarn receipts, floor status patch
+- [x] Loom APIs: list, create/add loom, load, unload
+- [x] Cloth image upload + serve (`/api/cloth-images`, `/api/uploads/...`)
+- [x] Delivery challans: multi-roll create, group by design (count + meters)
+- [x] Activity logs + in-memory application logs
+- [x] First-piece flag and required design confirmation on first roll
+- [x] CORS for local Vite/Podman ports; Podman Dockerfile + compose
+- [x] Local H2 schema/seed for mill demo data
+
+## Task list (next)
+
+- [ ] First-piece reject / remake API
+- [ ] Customer CRUD endpoints
+- [ ] Challan PDF / print payload
+- [ ] Yarn inventory aggregates
+- [ ] Auth / roles
+- [ ] Durable file storage + PostgreSQL migrations for production
+- [ ] Metrics endpoints for floor dashboard
+
+## Run locally (H2)
 
 ```bash
+./podman-run.sh
+# or
 mvn spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
-### Run against Supabase PostgreSQL
-
-Set environment variables and start without the `local` profile:
+Smoke:
 
 ```bash
-export DATABASE_URL="jdbc:postgresql://db.<project>.supabase.co:5432/postgres?sslmode=require"
-export DATABASE_USERNAME="postgres"
-export DATABASE_PASSWORD="<your-password>"
-mvn spring-boot:run
+curl -s http://localhost:8080/api/rolls/ROLL-001
+curl -s http://localhost:8080/api/catalog
 ```
 
-### API
+## Main APIs
 
-**GET** `/api/rolls/{rollId}`
+| Method | Path | Notes |
+|--------|------|--------|
+| GET | `/api/catalog` | Looms, designs, customers, cloth images, next roll |
+| GET/POST | `/api/rolls` | List (optional `status`), create |
+| GET/PATCH | `/api/rolls/{rollId}` | Fetch / update status |
+| GET/POST | `/api/paavus` | List / create |
+| GET | `/api/paavus/{id}` | Detail |
+| PATCH | `/api/paavus/{id}/status` | Floor status |
+| POST | `/api/paavus/{id}/yarn-receipts` | Yarn received |
+| GET/POST | `/api/looms` | List / add loom |
+| POST | `/api/looms/{n}/load` \| `/unload` | Mount / unload paavu |
+| GET/POST | `/api/cloth-images` | Gallery / upload |
+| GET/POST | `/api/deliveries` | Challans |
+| GET | `/api/logs`, `/api/app-logs` | Activity / runtime |
 
-Example:
-
-```bash
-curl -s http://localhost:8080/api/rolls/ROLL-001 | jq
-```
-
-Response (200):
-
-```json
-{
-  "roll_id": "ROLL-001",
-  "job_id": 101,
-  "meters": 125.50,
-  "status": "PRODUCED"
-}
-```
-
-Not found (404): empty body.
-
-### Project structure
-
-```
-com.skytex
-├── controller   → RollController
-├── service      → RollService
-├── repository   → RollRepository
-└── entity       → Roll
-```
-
-### Tests
+## Tests
 
 ```bash
 mvn test

@@ -1,0 +1,33 @@
+---
+description: Mill domain context, decision continuity, and product bar
+alwaysApply: true
+---
+
+# Sky Textile mill product rules
+
+## Domain (always keep in mind)
+
+This is a **power-loom / job-work weaving mill**, not retail fashion.
+
+Core loop: customer yarn + design (**paavu**) → mount on **loom** (one paavu per loom) → weave **rolls** → verify **first piece** (warp/weft vs design) → batch **delivery challan** grouped by design (count + meters).
+
+Floor statuses: Open → In ground → Mounted → Knotting → Running → Run out → Unloaded / Completed.
+
+JSON is snake_case. IDs are sequential (`ROLL-xxx`, `PAAVU-xxx`, `DC-xxx`). Prefer Podman for local run. Do not introduce Zoho/corp registry into this app.
+
+## Decision continuity (critical)
+
+Before changing behavior that was already implemented a different way earlier in the product:
+
+1. **Do not silently reverse or replace it.**
+2. Briefly restate how it works today.
+3. Ask why it should change now (new requirement vs correction vs preference).
+4. Only then implement the agreed approach.
+
+## Product bar
+
+Treat this as a world-class mill operations product:
+
+- Prefer complete business workflows over partial demos.
+- Improve shared domain context as features land.
+- Extend end-to-end APIs for floor → production → store → challan → logs without breaking the mill story.
