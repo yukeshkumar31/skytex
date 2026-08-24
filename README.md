@@ -25,15 +25,21 @@ Customer yarn + design (**paavu**) → mount on **loom** → weave **rolls** →
 - [x] CORS for local Vite/Podman ports; Podman Dockerfile + compose
 - [x] Local H2 schema/seed for mill demo data
 - [x] Customer CRUD endpoints
+- [x] Billing schema foundation (cuts, bills, bank accounts, payments)
 
 ## Task list (next)
 
 - [ ] First-piece reject / remake API
 - [ ] Challan PDF / print payload
+- [ ] Paavu damage/cut-off API and meters summary
+- [ ] Multi-paavu bill create / issue / print (owner sign)
+- [ ] Customer approved meters on bill
+- [ ] Bank payments and reconciliation
 - [ ] Yarn inventory aggregates
 - [ ] Auth / roles
 - [ ] Durable file storage + PostgreSQL migrations for production
 - [ ] Metrics endpoints for floor dashboard
+- [ ] Loom utilization / production reports
 
 ## Run locally (H2)
 

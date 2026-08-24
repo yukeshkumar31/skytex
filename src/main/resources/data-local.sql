@@ -97,3 +97,8 @@ VALUES
 
 INSERT INTO roll_id_sequence (id, next_value) VALUES (1, 6);
 INSERT INTO delivery_id_sequence (id, next_value) VALUES (1, 1);
+INSERT INTO bill_id_sequence (id, next_value) VALUES (1, 1);
+INSERT INTO bank_account_id_sequence (id, next_value) VALUES (1, 2);
+
+INSERT INTO bank_accounts (id, bank_name, account_name, account_number, ifsc, is_default, created_at)
+VALUES (1, 'Local Co-op Bank', 'Sky Textile', '123456789012', 'COOP0001234', TRUE, CURRENT_TIMESTAMP);
