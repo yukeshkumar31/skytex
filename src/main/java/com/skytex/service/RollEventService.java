@@ -43,8 +43,8 @@ public class RollEventService {
     public static final String BILL_APPROVED = "BILL_APPROVED";
     public static final String BILL_PAYMENT = "BILL_PAYMENT";
     public static final String BILL_RECONCILED = "BILL_RECONCILED";
-    public static final String WEAVER_CREATED = "WEAVER_CREATED";
-    public static final String WEAVER_UPDATED = "WEAVER_UPDATED";
+    public static final String EMPLOYEE_CREATED = "EMPLOYEE_CREATED";
+    public static final String EMPLOYEE_UPDATED = "EMPLOYEE_UPDATED";
     public static final String ATTENDANCE_MARKED = "ATTENDANCE_MARKED";
     public static final String SALARY_RUN_CREATED = "SALARY_RUN_CREATED";
     public static final String SALARY_FINALIZED = "SALARY_FINALIZED";

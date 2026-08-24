@@ -103,9 +103,13 @@ INSERT INTO bank_account_id_sequence (id, next_value) VALUES (1, 2);
 INSERT INTO bank_accounts (id, bank_name, account_name, account_number, ifsc, is_default, created_at)
 VALUES (1, 'Local Co-op Bank', 'Sky Textile', '123456789012', 'COOP0001234', TRUE, CURRENT_TIMESTAMP);
 
-INSERT INTO weaver_id_sequence (id, next_value) VALUES (1, 3);
+INSERT INTO employee_id_sequence (id, next_value) VALUES (1, 7);
 INSERT INTO salary_run_id_sequence (id, next_value) VALUES (1, 1);
 
-INSERT INTO weavers (id, weaver_code, name, phone, default_shift, shift_wage, active, notes, created_at) VALUES
-    (1, 'WVR-001', 'Ravi Kumar', '9876500001', 'DAY', 650.00, TRUE, 'Loom 1–2 day shift', CURRENT_TIMESTAMP),
-    (2, 'WVR-002', 'Senthil M', '9876500002', 'NIGHT', 700.00, TRUE, 'Night shift lead', CURRENT_TIMESTAMP);
+INSERT INTO employees (id, employee_code, name, phone, role, employment_type, default_shift, weekly_wage, active, notes, created_at) VALUES
+    (1, 'EMP-001', 'Ravi Kumar', '9876500001', 'WEAVER', 'PERMANENT', 'DAY', 3900.00, TRUE, 'Loom 1–2 day shift', CURRENT_TIMESTAMP),
+    (2, 'EMP-002', 'Senthil M', '9876500002', 'WEAVER', 'PERMANENT', 'NIGHT', 4200.00, TRUE, 'Night shift weaver', CURRENT_TIMESTAMP),
+    (3, 'EMP-003', 'Murugan', '9876500003', 'ALTERNATE_WEAVER', 'TEMPORARY', 'DAY', 650.00, TRUE, 'Fills in for a day or two', CURRENT_TIMESTAMP),
+    (4, 'EMP-004', 'Karthik S', '9876500004', 'SUPERVISOR', 'PERMANENT', 'DAY', 5500.00, TRUE, 'Floor supervisor', CURRENT_TIMESTAMP),
+    (5, 'EMP-005', 'Priya R', '9876500005', 'MANAGER', 'PERMANENT', NULL, 8000.00, TRUE, 'Mill manager', CURRENT_TIMESTAMP),
+    (6, 'EMP-006', 'Velu P', '9876500006', 'ELECTRICIAN', 'PERMANENT', 'DAY', 4800.00, TRUE, 'Loom electrical maintenance', CURRENT_TIMESTAMP);

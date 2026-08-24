@@ -31,6 +31,7 @@ Customer yarn + design (**paavu**) → mount on **loom** → weave **rolls** →
 - [x] Customer approved meters on bill
 - [x] Bank accounts and payment reconcile
 - [x] Weaver master, shift attendance, and salary run APIs
+- [x] Employees CRUD with roles and weekly salary from attendance
 
 ## Task list (next)
 

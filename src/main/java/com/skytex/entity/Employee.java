@@ -10,29 +10,48 @@ import java.time.Instant;
 import java.util.List;
 
 @Entity
-@Table(name = "weavers")
-public class Weaver {
+@Table(name = "employees")
+public class Employee {
+
+    public static final String WEAVER = "WEAVER";
+    public static final String ALTERNATE_WEAVER = "ALTERNATE_WEAVER";
+    public static final String SUPERVISOR = "SUPERVISOR";
+    public static final String MANAGER = "MANAGER";
+    public static final String ELECTRICIAN = "ELECTRICIAN";
+
+    public static final String PERMANENT = "PERMANENT";
+    public static final String TEMPORARY = "TEMPORARY";
 
     public static final String DAY = "DAY";
     public static final String NIGHT = "NIGHT";
+
+    public static final List<String> ROLES = List.of(
+            WEAVER, ALTERNATE_WEAVER, SUPERVISOR, MANAGER, ELECTRICIAN);
+    public static final List<String> EMPLOYMENT_TYPES = List.of(PERMANENT, TEMPORARY);
     public static final List<String> SHIFTS = List.of(DAY, NIGHT);
 
     @Id
     private Long id;
 
-    @Column(name = "weaver_code", nullable = false, unique = true)
-    private String weaverCode;
+    @Column(name = "employee_code", nullable = false, unique = true)
+    private String employeeCode;
 
     @Column(nullable = false)
     private String name;
 
     private String phone;
 
-    @Column(name = "default_shift", nullable = false)
+    @Column(nullable = false)
+    private String role;
+
+    @Column(name = "employment_type", nullable = false)
+    private String employmentType;
+
+    @Column(name = "default_shift")
     private String defaultShift;
 
-    @Column(name = "shift_wage", nullable = false)
-    private BigDecimal shiftWage;
+    @Column(name = "weekly_wage", nullable = false)
+    private BigDecimal weeklyWage;
 
     @Column(nullable = false)
     private boolean active;
@@ -50,12 +69,12 @@ public class Weaver {
         this.id = id;
     }
 
-    public String getWeaverCode() {
-        return weaverCode;
+    public String getEmployeeCode() {
+        return employeeCode;
     }
 
-    public void setWeaverCode(String weaverCode) {
-        this.weaverCode = weaverCode;
+    public void setEmployeeCode(String employeeCode) {
+        this.employeeCode = employeeCode;
     }
 
     public String getName() {
@@ -74,6 +93,22 @@ public class Weaver {
         this.phone = phone;
     }
 
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public String getEmploymentType() {
+        return employmentType;
+    }
+
+    public void setEmploymentType(String employmentType) {
+        this.employmentType = employmentType;
+    }
+
     public String getDefaultShift() {
         return defaultShift;
     }
@@ -82,12 +117,12 @@ public class Weaver {
         this.defaultShift = defaultShift;
     }
 
-    public BigDecimal getShiftWage() {
-        return shiftWage;
+    public BigDecimal getWeeklyWage() {
+        return weeklyWage;
     }
 
-    public void setShiftWage(BigDecimal shiftWage) {
-        this.shiftWage = shiftWage;
+    public void setWeeklyWage(BigDecimal weeklyWage) {
+        this.weeklyWage = weeklyWage;
     }
 
     public boolean isActive() {

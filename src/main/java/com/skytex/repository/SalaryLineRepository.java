@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface SalaryLineRepository extends JpaRepository<SalaryLine, Long> {
 
-    List<SalaryLine> findBySalaryRunIdOrderByWeaverNameAsc(Long salaryRunId);
+    List<SalaryLine> findBySalaryRunIdOrderByEmployeeNameAsc(Long salaryRunId);
 
     void deleteBySalaryRunId(Long salaryRunId);
 }

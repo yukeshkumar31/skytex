@@ -3,12 +3,13 @@ package com.skytex.controller;
 import java.time.Instant;
 import java.time.LocalDate;
 
-public class WeaverAttendanceResponse {
+public class EmployeeAttendanceResponse {
 
     private Long id;
-    private Long weaverId;
-    private String weaverCode;
-    private String weaverName;
+    private Long employeeId;
+    private String employeeCode;
+    private String employeeName;
+    private String employeeRole;
     private LocalDate workDate;
     private String shiftType;
     private String status;
@@ -24,28 +25,36 @@ public class WeaverAttendanceResponse {
         this.id = id;
     }
 
-    public Long getWeaverId() {
-        return weaverId;
+    public Long getEmployeeId() {
+        return employeeId;
     }
 
-    public void setWeaverId(Long weaverId) {
-        this.weaverId = weaverId;
+    public void setEmployeeId(Long employeeId) {
+        this.employeeId = employeeId;
     }
 
-    public String getWeaverCode() {
-        return weaverCode;
+    public String getEmployeeCode() {
+        return employeeCode;
     }
 
-    public void setWeaverCode(String weaverCode) {
-        this.weaverCode = weaverCode;
+    public void setEmployeeCode(String employeeCode) {
+        this.employeeCode = employeeCode;
     }
 
-    public String getWeaverName() {
-        return weaverName;
+    public String getEmployeeName() {
+        return employeeName;
     }
 
-    public void setWeaverName(String weaverName) {
-        this.weaverName = weaverName;
+    public void setEmployeeName(String employeeName) {
+        this.employeeName = employeeName;
+    }
+
+    public String getEmployeeRole() {
+        return employeeRole;
+    }
+
+    public void setEmployeeRole(String employeeRole) {
+        this.employeeRole = employeeRole;
     }
 
     public LocalDate getWorkDate() {

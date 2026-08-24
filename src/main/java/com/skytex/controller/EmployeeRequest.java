@@ -2,12 +2,14 @@ package com.skytex.controller;
 
 import java.math.BigDecimal;
 
-public class WeaverRequest {
+public class EmployeeRequest {
 
     private String name;
     private String phone;
+    private String role;
+    private String employmentType;
     private String defaultShift;
-    private BigDecimal shiftWage;
+    private BigDecimal weeklyWage;
     private Boolean active;
     private String notes;
 
@@ -27,6 +29,22 @@ public class WeaverRequest {
         this.phone = phone;
     }
 
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public String getEmploymentType() {
+        return employmentType;
+    }
+
+    public void setEmploymentType(String employmentType) {
+        this.employmentType = employmentType;
+    }
+
     public String getDefaultShift() {
         return defaultShift;
     }
@@ -35,12 +53,12 @@ public class WeaverRequest {
         this.defaultShift = defaultShift;
     }
 
-    public BigDecimal getShiftWage() {
-        return shiftWage;
+    public BigDecimal getWeeklyWage() {
+        return weeklyWage;
     }
 
-    public void setShiftWage(BigDecimal shiftWage) {
-        this.shiftWage = shiftWage;
+    public void setWeeklyWage(BigDecimal weeklyWage) {
+        this.weeklyWage = weeklyWage;
     }
 
     public Boolean getActive() {

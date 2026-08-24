@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "salary_lines", uniqueConstraints = @UniqueConstraint(columnNames = {
-        "salary_run_id", "weaver_id"}))
+        "salary_run_id", "employee_id"}))
 public class SalaryLine {
 
     @Id
@@ -22,26 +22,29 @@ public class SalaryLine {
     @Column(name = "salary_run_id", nullable = false)
     private Long salaryRunId;
 
-    @Column(name = "weaver_id", nullable = false)
-    private Long weaverId;
+    @Column(name = "employee_id", nullable = false)
+    private Long employeeId;
 
-    @Column(name = "weaver_code", nullable = false)
-    private String weaverCode;
+    @Column(name = "employee_code", nullable = false)
+    private String employeeCode;
 
-    @Column(name = "weaver_name", nullable = false)
-    private String weaverName;
+    @Column(name = "employee_name", nullable = false)
+    private String employeeName;
 
-    @Column(name = "shifts_present", nullable = false)
-    private int shiftsPresent;
+    @Column(name = "employee_role", nullable = false)
+    private String employeeRole;
 
-    @Column(name = "shifts_half", nullable = false)
-    private int shiftsHalf;
+    @Column(name = "days_present", nullable = false)
+    private int daysPresent;
 
-    @Column(name = "shifts_absent", nullable = false)
-    private int shiftsAbsent;
+    @Column(name = "days_half", nullable = false)
+    private int daysHalf;
 
-    @Column(name = "shift_wage", nullable = false)
-    private BigDecimal shiftWage;
+    @Column(name = "days_absent", nullable = false)
+    private int daysAbsent;
+
+    @Column(name = "weekly_wage", nullable = false)
+    private BigDecimal weeklyWage;
 
     @Column(name = "gross_amount", nullable = false)
     private BigDecimal grossAmount;
@@ -68,60 +71,68 @@ public class SalaryLine {
         this.salaryRunId = salaryRunId;
     }
 
-    public Long getWeaverId() {
-        return weaverId;
+    public Long getEmployeeId() {
+        return employeeId;
     }
 
-    public void setWeaverId(Long weaverId) {
-        this.weaverId = weaverId;
+    public void setEmployeeId(Long employeeId) {
+        this.employeeId = employeeId;
     }
 
-    public String getWeaverCode() {
-        return weaverCode;
+    public String getEmployeeCode() {
+        return employeeCode;
     }
 
-    public void setWeaverCode(String weaverCode) {
-        this.weaverCode = weaverCode;
+    public void setEmployeeCode(String employeeCode) {
+        this.employeeCode = employeeCode;
     }
 
-    public String getWeaverName() {
-        return weaverName;
+    public String getEmployeeName() {
+        return employeeName;
     }
 
-    public void setWeaverName(String weaverName) {
-        this.weaverName = weaverName;
+    public void setEmployeeName(String employeeName) {
+        this.employeeName = employeeName;
     }
 
-    public int getShiftsPresent() {
-        return shiftsPresent;
+    public String getEmployeeRole() {
+        return employeeRole;
     }
 
-    public void setShiftsPresent(int shiftsPresent) {
-        this.shiftsPresent = shiftsPresent;
+    public void setEmployeeRole(String employeeRole) {
+        this.employeeRole = employeeRole;
     }
 
-    public int getShiftsHalf() {
-        return shiftsHalf;
+    public int getDaysPresent() {
+        return daysPresent;
     }
 
-    public void setShiftsHalf(int shiftsHalf) {
-        this.shiftsHalf = shiftsHalf;
+    public void setDaysPresent(int daysPresent) {
+        this.daysPresent = daysPresent;
     }
 
-    public int getShiftsAbsent() {
-        return shiftsAbsent;
+    public int getDaysHalf() {
+        return daysHalf;
     }
 
-    public void setShiftsAbsent(int shiftsAbsent) {
-        this.shiftsAbsent = shiftsAbsent;
+    public void setDaysHalf(int daysHalf) {
+        this.daysHalf = daysHalf;
     }
 
-    public BigDecimal getShiftWage() {
-        return shiftWage;
+    public int getDaysAbsent() {
+        return daysAbsent;
     }
 
-    public void setShiftWage(BigDecimal shiftWage) {
-        this.shiftWage = shiftWage;
+    public void setDaysAbsent(int daysAbsent) {
+        this.daysAbsent = daysAbsent;
+    }
+
+    public BigDecimal getWeeklyWage() {
+        return weeklyWage;
+    }
+
+    public void setWeeklyWage(BigDecimal weeklyWage) {
+        this.weeklyWage = weeklyWage;
     }
 
     public BigDecimal getGrossAmount() {

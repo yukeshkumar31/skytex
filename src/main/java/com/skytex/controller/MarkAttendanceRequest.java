@@ -4,19 +4,19 @@ import java.time.LocalDate;
 
 public class MarkAttendanceRequest {
 
-    private Long weaverId;
+    private Long employeeId;
     private LocalDate workDate;
     private String shiftType;
     private String status;
     private String loomNumber;
     private String notes;
 
-    public Long getWeaverId() {
-        return weaverId;
+    public Long getEmployeeId() {
+        return employeeId;
     }
 
-    public void setWeaverId(Long weaverId) {
-        this.weaverId = weaverId;
+    public void setEmployeeId(Long employeeId) {
+        this.employeeId = employeeId;
     }
 
     public LocalDate getWorkDate() {

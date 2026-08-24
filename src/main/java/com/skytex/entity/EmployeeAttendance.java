@@ -13,9 +13,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Entity
-@Table(name = "weaver_attendance", uniqueConstraints = @UniqueConstraint(columnNames = {
-        "weaver_id", "work_date", "shift_type"}))
-public class WeaverAttendance {
+@Table(name = "employee_attendance", uniqueConstraints = @UniqueConstraint(columnNames = {
+        "employee_id", "work_date"}))
+public class EmployeeAttendance {
 
     public static final String PRESENT = "PRESENT";
     public static final String ABSENT = "ABSENT";
@@ -27,13 +27,13 @@ public class WeaverAttendance {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "weaver_id", nullable = false)
-    private Long weaverId;
+    @Column(name = "employee_id", nullable = false)
+    private Long employeeId;
 
     @Column(name = "work_date", nullable = false)
     private LocalDate workDate;
 
-    @Column(name = "shift_type", nullable = false)
+    @Column(name = "shift_type")
     private String shiftType;
 
     @Column(nullable = false)
@@ -55,12 +55,12 @@ public class WeaverAttendance {
         this.id = id;
     }
 
-    public Long getWeaverId() {
-        return weaverId;
+    public Long getEmployeeId() {
+        return employeeId;
     }
 
-    public void setWeaverId(Long weaverId) {
-        this.weaverId = weaverId;
+    public void setEmployeeId(Long employeeId) {
+        this.employeeId = employeeId;
     }
 
     public LocalDate getWorkDate() {

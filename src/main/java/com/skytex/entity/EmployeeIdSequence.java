@@ -6,8 +6,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "weaver_id_sequence")
-public class WeaverIdSequence {
+@Table(name = "employee_id_sequence")
+public class EmployeeIdSequence {
 
     @Id
     private Long id;
