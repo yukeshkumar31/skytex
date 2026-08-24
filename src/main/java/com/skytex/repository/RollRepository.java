@@ -19,4 +19,7 @@ public interface RollRepository extends JpaRepository<Roll, String> {
 
     @Query("select coalesce(sum(r.meters), 0) from Roll r where r.paavuId = :paavuId")
     BigDecimal sumMetersByPaavuId(@Param("paavuId") Long paavuId);
+
+    @Query("select coalesce(sum(r.meters), 0) from Roll r where r.paavuId = :paavuId and upper(r.status) = 'DELIVERED'")
+    BigDecimal sumDeliveredMetersByPaavuId(@Param("paavuId") Long paavuId);
 }

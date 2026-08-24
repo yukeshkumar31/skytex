@@ -36,6 +36,7 @@ public class RollEventService {
     public static final String CUSTOMER_CREATED = "CUSTOMER_CREATED";
     public static final String CUSTOMER_UPDATED = "CUSTOMER_UPDATED";
     public static final String CUSTOMER_DELETED = "CUSTOMER_DELETED";
+    public static final String PAAVU_CUT = "PAAVU_CUT";
 
     private final RollEventRepository rollEventRepository;
 

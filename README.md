@@ -26,12 +26,12 @@ Customer yarn + design (**paavu**) → mount on **loom** → weave **rolls** →
 - [x] Local H2 schema/seed for mill demo data
 - [x] Customer CRUD endpoints
 - [x] Billing schema foundation (cuts, bills, bank accounts, payments)
+- [x] Paavu damage/cut-off API and meters summary (produced − cut = billable)
 
 ## Task list (next)
 
 - [ ] First-piece reject / remake API
 - [ ] Challan PDF / print payload
-- [ ] Paavu damage/cut-off API and meters summary
 - [ ] Multi-paavu bill create / issue / print (owner sign)
 - [ ] Customer approved meters on bill
 - [ ] Bank payments and reconciliation

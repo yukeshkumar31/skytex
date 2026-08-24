@@ -1,6 +1,8 @@
 package com.skytex.controller;
 
+import com.skytex.entity.PaavuCut;
 import com.skytex.entity.YarnReceipt;
+import com.skytex.service.PaavuCutService;
 import com.skytex.service.PaavuService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,9 +22,11 @@ import java.util.List;
 public class PaavuController {
 
     private final PaavuService paavuService;
+    private final PaavuCutService paavuCutService;
 
-    public PaavuController(PaavuService paavuService) {
+    public PaavuController(PaavuService paavuService, PaavuCutService paavuCutService) {
         this.paavuService = paavuService;
+        this.paavuCutService = paavuCutService;
     }
 
     @GetMapping
@@ -53,5 +57,22 @@ public class PaavuController {
             @PathVariable Long id,
             @RequestBody YarnReceiptRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(paavuService.addReceipt(id, request));
+    }
+
+    @GetMapping("/{id}/meters")
+    public ResponseEntity<PaavuMetersSummaryResponse> meters(@PathVariable Long id) {
+        return ResponseEntity.ok(paavuCutService.getMetersSummary(id));
+    }
+
+    @GetMapping("/{id}/cuts")
+    public ResponseEntity<List<PaavuCut>> listCuts(@PathVariable Long id) {
+        return ResponseEntity.ok(paavuCutService.listCuts(id));
+    }
+
+    @PostMapping("/{id}/cuts")
+    public ResponseEntity<PaavuCut> recordCut(
+            @PathVariable Long id,
+            @RequestBody CreatePaavuCutRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(paavuCutService.recordCut(id, request));
     }
 }
