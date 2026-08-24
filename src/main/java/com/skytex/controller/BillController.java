@@ -56,4 +56,11 @@ public class BillController {
             @RequestBody BillSignRequest request) {
         return ResponseEntity.ok(billService.sign(billNo, request));
     }
+
+    @PostMapping("/{billNo}/approve")
+    public ResponseEntity<BillResponse> approve(
+            @PathVariable String billNo,
+            @RequestBody BillApproveRequest request) {
+        return ResponseEntity.ok(billService.approve(billNo, request));
+    }
 }

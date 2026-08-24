@@ -28,12 +28,12 @@ Customer yarn + design (**paavu**) → mount on **loom** → weave **rolls** →
 - [x] Billing schema foundation (cuts, bills, bank accounts, payments)
 - [x] Paavu damage/cut-off API and meters summary (produced − cut = billable)
 - [x] Multi-paavu bill create / issue / owner sign API
+- [x] Customer approved meters on bill
 
 ## Task list (next)
 
 - [ ] First-piece reject / remake API
 - [ ] Challan PDF / print payload
-- [ ] Customer approved meters on bill
 - [ ] Bank payments and reconciliation
 - [ ] Yarn inventory aggregates
 - [ ] Auth / roles

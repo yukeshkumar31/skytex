@@ -1,5 +1,6 @@
 package com.skytex.service;
 
+import com.skytex.controller.BillApproveRequest;
 import com.skytex.controller.BillLineResponse;
 import com.skytex.controller.BillResponse;
 import com.skytex.controller.BillSignRequest;
@@ -31,8 +32,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class BillService {
@@ -249,6 +252,69 @@ public class BillService {
                 bill.getBillNo(),
                 bill.getId(),
                 "Bill " + bill.getBillNo() + " signed by " + bill.getOwnerSignedBy());
+        return toResponse(bill);
+    }
+
+    @Transactional
+    public BillResponse approve(String billNo, BillApproveRequest request) {
+        Bill bill = requireBill(billNo);
+        if (!Bill.ISSUED.equals(bill.getStatus()) && !Bill.APPROVED.equals(bill.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Customer approval applies to issued bills (after owner print/share).");
+        }
+        if (!bill.isOwnerSigned()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Owner must sign the bill before recording customer-approved meters.");
+        }
+        if (request.getLines() == null || request.getLines().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provide approved meters for each bill line.");
+        }
+
+        Map<Long, BillLine> byId = billLineRepository.findByBillIdOrderByIdAsc(bill.getId()).stream()
+                .collect(Collectors.toMap(BillLine::getId, line -> line));
+        if (request.getLines().size() != byId.size()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Approved meters are required for every line on the bill.");
+        }
+
+        for (BillApproveRequest.BillApproveLineRequest item : request.getLines()) {
+            if (item.getLineId() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Each approval needs a line id.");
+            }
+            BillLine line = byId.get(item.getLineId());
+            if (line == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown bill line: " + item.getLineId());
+            }
+            if (item.getApprovedMeters() == null || item.getApprovedMeters().compareTo(BigDecimal.ZERO) < 0) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Approved meters must be zero or more for " + line.getPaavuCode() + ".");
+            }
+            if (item.getApprovedMeters().compareTo(line.getProducedMeters()) > 0) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Approved meters cannot exceed produced meters for " + line.getPaavuCode() + ".");
+            }
+
+            BigDecimal approved = item.getApprovedMeters().setScale(2, RoundingMode.HALF_UP);
+            BigDecimal weaving = approved.multiply(line.getRatePerMeter()).setScale(2, RoundingMode.HALF_UP);
+            line.setApprovedMeters(approved);
+            line.setLineAmount(weaving.add(line.getCutCost()).setScale(2, RoundingMode.HALF_UP));
+            billLineRepository.save(line);
+        }
+
+        bill.setStatus(Bill.APPROVED);
+        bill.setCustomerApprovedAt(Instant.now());
+        billRepository.save(bill);
+        rollEventService.logPaavuEvent(
+                RollEventService.BILL_APPROVED,
+                bill.getBillNo(),
+                bill.getId(),
+                "Customer approved meters on bill " + bill.getBillNo());
+        log.info("Bill {} customer-approved", bill.getBillNo());
         return toResponse(bill);
     }
 

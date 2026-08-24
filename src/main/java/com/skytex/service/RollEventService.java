@@ -40,6 +40,9 @@ public class RollEventService {
     public static final String BILL_CREATED = "BILL_CREATED";
     public static final String BILL_ISSUED = "BILL_ISSUED";
     public static final String BILL_SIGNED = "BILL_SIGNED";
+    public static final String BILL_APPROVED = "BILL_APPROVED";
+    public static final String BILL_PAYMENT = "BILL_PAYMENT";
+    public static final String BILL_RECONCILED = "BILL_RECONCILED";
 
     private final RollEventRepository rollEventRepository;
 
