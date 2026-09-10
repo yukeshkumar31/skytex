@@ -6,6 +6,7 @@ public class CreateSalaryRunRequest {
 
     private LocalDate periodStart;
     private LocalDate periodEnd;
+    private String payPeriodType;
     private String notes;
 
     public LocalDate getPeriodStart() {
@@ -22,6 +23,14 @@ public class CreateSalaryRunRequest {
 
     public void setPeriodEnd(LocalDate periodEnd) {
         this.periodEnd = periodEnd;
+    }
+
+    public String getPayPeriodType() {
+        return payPeriodType;
+    }
+
+    public void setPayPeriodType(String payPeriodType) {
+        this.payPeriodType = payPeriodType;
     }
 
     public String getNotes() {

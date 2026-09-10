@@ -1,6 +1,7 @@
 package com.skytex.controller;
 
 import com.skytex.entity.YarnReceipt;
+import com.skytex.service.PaavuCutService;
 import com.skytex.service.PaavuService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,9 @@ class PaavuControllerTest {
 
     @MockitoBean
     private PaavuService paavuService;
+
+    @MockitoBean
+    private PaavuCutService paavuCutService;
 
     @Test
     void list_returnsPaavus() throws Exception {

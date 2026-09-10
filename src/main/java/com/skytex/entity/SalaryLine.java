@@ -34,17 +34,17 @@ public class SalaryLine {
     @Column(name = "employee_role", nullable = false)
     private String employeeRole;
 
-    @Column(name = "days_present", nullable = false)
-    private int daysPresent;
+    @Column(name = "shifts_worked", nullable = false)
+    private int shiftsWorked;
 
-    @Column(name = "days_half", nullable = false)
-    private int daysHalf;
+    @Column(name = "hours_worked", nullable = false)
+    private BigDecimal hoursWorked;
 
-    @Column(name = "days_absent", nullable = false)
-    private int daysAbsent;
+    @Column(name = "pay_frequency", nullable = false)
+    private String payFrequency;
 
-    @Column(name = "weekly_wage", nullable = false)
-    private BigDecimal weeklyWage;
+    @Column(name = "wage_rate", nullable = false)
+    private BigDecimal wageRate;
 
     @Column(name = "gross_amount", nullable = false)
     private BigDecimal grossAmount;
@@ -103,36 +103,36 @@ public class SalaryLine {
         this.employeeRole = employeeRole;
     }
 
-    public int getDaysPresent() {
-        return daysPresent;
+    public int getShiftsWorked() {
+        return shiftsWorked;
     }
 
-    public void setDaysPresent(int daysPresent) {
-        this.daysPresent = daysPresent;
+    public void setShiftsWorked(int shiftsWorked) {
+        this.shiftsWorked = shiftsWorked;
     }
 
-    public int getDaysHalf() {
-        return daysHalf;
+    public BigDecimal getHoursWorked() {
+        return hoursWorked;
     }
 
-    public void setDaysHalf(int daysHalf) {
-        this.daysHalf = daysHalf;
+    public void setHoursWorked(BigDecimal hoursWorked) {
+        this.hoursWorked = hoursWorked;
     }
 
-    public int getDaysAbsent() {
-        return daysAbsent;
+    public String getPayFrequency() {
+        return payFrequency;
     }
 
-    public void setDaysAbsent(int daysAbsent) {
-        this.daysAbsent = daysAbsent;
+    public void setPayFrequency(String payFrequency) {
+        this.payFrequency = payFrequency;
     }
 
-    public BigDecimal getWeeklyWage() {
-        return weeklyWage;
+    public BigDecimal getWageRate() {
+        return wageRate;
     }
 
-    public void setWeeklyWage(BigDecimal weeklyWage) {
-        this.weeklyWage = weeklyWage;
+    public void setWageRate(BigDecimal wageRate) {
+        this.wageRate = wageRate;
     }
 
     public BigDecimal getGrossAmount() {

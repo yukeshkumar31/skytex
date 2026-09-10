@@ -46,6 +46,7 @@ public class RollEventService {
     public static final String EMPLOYEE_CREATED = "EMPLOYEE_CREATED";
     public static final String EMPLOYEE_UPDATED = "EMPLOYEE_UPDATED";
     public static final String ATTENDANCE_MARKED = "ATTENDANCE_MARKED";
+    public static final String SHIFT_LOGGED = "SHIFT_LOGGED";
     public static final String SALARY_RUN_CREATED = "SALARY_RUN_CREATED";
     public static final String SALARY_FINALIZED = "SALARY_FINALIZED";
 

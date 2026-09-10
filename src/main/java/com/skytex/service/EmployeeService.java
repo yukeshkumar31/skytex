@@ -68,7 +68,8 @@ public class EmployeeService {
                 RollEventService.EMPLOYEE_CREATED,
                 saved.getEmployeeCode(),
                 saved.getId(),
-                saved.getRole() + " " + saved.getName() + " added — weekly wage " + saved.getWeeklyWage());
+                saved.getRole() + " " + saved.getName() + " added — "
+                        + saved.getPayFrequency().toLowerCase() + " wage " + saved.getWageRate());
         log.info("Employee created: {} ({})", saved.getEmployeeCode(), saved.getName());
         return saved;
     }
@@ -96,7 +97,8 @@ public class EmployeeService {
         employee.setRole(requiredRole(request.getRole()));
         employee.setEmploymentType(requiredEmploymentType(request.getEmploymentType(), employee.getRole()));
         employee.setDefaultShift(optionalShift(request.getDefaultShift()));
-        employee.setWeeklyWage(requiredWage(request.getWeeklyWage()));
+        employee.setPayFrequency(requiredPayFrequency(request.getPayFrequency()));
+        employee.setWageRate(requiredWage(request.getWageRate(), employee.getPayFrequency()));
         if (request.getActive() != null) {
             employee.setActive(request.getActive());
         }
@@ -159,9 +161,24 @@ public class EmployeeService {
         return normalized;
     }
 
-    private BigDecimal requiredWage(BigDecimal wage) {
+    private String requiredPayFrequency(String payFrequency) {
+        if (!StringUtils.hasText(payFrequency)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pay frequency is required.");
+        }
+        String normalized = payFrequency.trim().toUpperCase();
+        if (!Employee.PAY_FREQUENCIES.contains(normalized)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Pay frequency must be DAILY, WEEKLY, or MONTHLY.");
+        }
+        return normalized;
+    }
+
+    private BigDecimal requiredWage(BigDecimal wage, String payFrequency) {
         if (wage == null || wage.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Weekly wage must be greater than zero.");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    payFrequency.toLowerCase() + " wage rate must be greater than zero.");
         }
         return wage;
     }

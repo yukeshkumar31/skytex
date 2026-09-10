@@ -9,10 +9,10 @@ public class SalaryLineResponse {
     private String employeeCode;
     private String employeeName;
     private String employeeRole;
-    private int daysPresent;
-    private int daysHalf;
-    private int daysAbsent;
-    private BigDecimal weeklyWage;
+    private int shiftsWorked;
+    private BigDecimal hoursWorked;
+    private String payFrequency;
+    private BigDecimal wageRate;
     private BigDecimal grossAmount;
     private BigDecimal deductions;
     private BigDecimal netAmount;
@@ -57,36 +57,36 @@ public class SalaryLineResponse {
         this.employeeRole = employeeRole;
     }
 
-    public int getDaysPresent() {
-        return daysPresent;
+    public int getShiftsWorked() {
+        return shiftsWorked;
     }
 
-    public void setDaysPresent(int daysPresent) {
-        this.daysPresent = daysPresent;
+    public void setShiftsWorked(int shiftsWorked) {
+        this.shiftsWorked = shiftsWorked;
     }
 
-    public int getDaysHalf() {
-        return daysHalf;
+    public BigDecimal getHoursWorked() {
+        return hoursWorked;
     }
 
-    public void setDaysHalf(int daysHalf) {
-        this.daysHalf = daysHalf;
+    public void setHoursWorked(BigDecimal hoursWorked) {
+        this.hoursWorked = hoursWorked;
     }
 
-    public int getDaysAbsent() {
-        return daysAbsent;
+    public String getPayFrequency() {
+        return payFrequency;
     }
 
-    public void setDaysAbsent(int daysAbsent) {
-        this.daysAbsent = daysAbsent;
+    public void setPayFrequency(String payFrequency) {
+        this.payFrequency = payFrequency;
     }
 
-    public BigDecimal getWeeklyWage() {
-        return weeklyWage;
+    public BigDecimal getWageRate() {
+        return wageRate;
     }
 
-    public void setWeeklyWage(BigDecimal weeklyWage) {
-        this.weeklyWage = weeklyWage;
+    public void setWageRate(BigDecimal wageRate) {
+        this.wageRate = wageRate;
     }
 
     public BigDecimal getGrossAmount() {

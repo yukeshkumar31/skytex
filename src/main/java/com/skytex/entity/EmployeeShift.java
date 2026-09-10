@@ -10,18 +10,15 @@ import jakarta.persistence.UniqueConstraint;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.List;
+import java.time.LocalTime;
 
 @Entity
-@Table(name = "employee_attendance", uniqueConstraints = @UniqueConstraint(columnNames = {
+@Table(name = "employee_shifts", uniqueConstraints = @UniqueConstraint(columnNames = {
         "employee_id", "work_date"}))
-public class EmployeeAttendance {
+public class EmployeeShift {
 
-    public static final String PRESENT = "PRESENT";
-    public static final String ABSENT = "ABSENT";
-    public static final String HALF_DAY = "HALF_DAY";
-    public static final String LEAVE = "LEAVE";
-    public static final List<String> STATUSES = List.of(PRESENT, ABSENT, HALF_DAY, LEAVE);
+    public static final LocalTime DEFAULT_START = LocalTime.of(9, 0);
+    public static final LocalTime DEFAULT_END = LocalTime.of(21, 0);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,19 +30,16 @@ public class EmployeeAttendance {
     @Column(name = "work_date", nullable = false)
     private LocalDate workDate;
 
-    @Column(name = "shift_type")
-    private String shiftType;
+    @Column(name = "start_time", nullable = false)
+    private LocalTime startTime;
 
-    @Column(nullable = false)
-    private String status;
-
-    @Column(name = "loom_number")
-    private String loomNumber;
+    @Column(name = "end_time", nullable = false)
+    private LocalTime endTime;
 
     private String notes;
 
-    @Column(name = "marked_at", nullable = false)
-    private Instant markedAt;
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt;
 
     public Long getId() {
         return id;
@@ -71,28 +65,20 @@ public class EmployeeAttendance {
         this.workDate = workDate;
     }
 
-    public String getShiftType() {
-        return shiftType;
+    public LocalTime getStartTime() {
+        return startTime;
     }
 
-    public void setShiftType(String shiftType) {
-        this.shiftType = shiftType;
+    public void setStartTime(LocalTime startTime) {
+        this.startTime = startTime;
     }
 
-    public String getStatus() {
-        return status;
+    public LocalTime getEndTime() {
+        return endTime;
     }
 
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public String getLoomNumber() {
-        return loomNumber;
-    }
-
-    public void setLoomNumber(String loomNumber) {
-        this.loomNumber = loomNumber;
+    public void setEndTime(LocalTime endTime) {
+        this.endTime = endTime;
     }
 
     public String getNotes() {
@@ -103,11 +89,11 @@ public class EmployeeAttendance {
         this.notes = notes;
     }
 
-    public Instant getMarkedAt() {
-        return markedAt;
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
-    public void setMarkedAt(Instant markedAt) {
-        this.markedAt = markedAt;
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
     }
 }

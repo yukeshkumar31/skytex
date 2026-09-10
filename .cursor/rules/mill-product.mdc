@@ -13,7 +13,7 @@ Core loop: customer yarn + design (**paavu**) → mount on **loom** (one paavu p
 
 Floor statuses: Open → In ground → Mounted → Knotting → Running → Run out → Unloaded / Completed.
 
-JSON is snake_case. IDs are sequential (`ROLL-xxx`, `PAAVU-xxx`, `DC-xxx`). Prefer Podman for local run. Do not introduce Zoho/corp registry into this app.
+JSON is snake_case. IDs are sequential (`ROLL-xxx`, `PAAVU-xxx`, `DC-xxx`). Prefer Podman for local run. Use public package registries only.
 
 ## Decision continuity (critical)
 
@@ -31,3 +31,5 @@ Treat this as a world-class mill operations product:
 - Prefer complete business workflows over partial demos.
 - Improve shared domain context as features land.
 - Extend end-to-end APIs for floor → production → store → challan → logs without breaking the mill story.
+
+Also follow always-apply **security** and **i18n-api** rules (safe errors, no secrets, server-side authz when auth lands).

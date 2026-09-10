@@ -1,0 +1,67 @@
+---
+description: Non-negotiable API security, auth, input, uploads, errors, and zero-trust
+alwaysApply: true
+---
+
+# Security (Skytex API)
+
+Security is mandatory from the start — not a late add-on.
+
+## Agent working rule
+
+Before major API or security changes: understand the requirement, consider security implications, implement the simplest safe solution, test (including abuse cases), and avoid regressions. Do not sacrifice security for convenience.
+
+## Backend is the real gate
+
+Frontend hiding is not authorization. Every sensitive endpoint must enforce authz on the server. Never trust client-sent roles/permissions.
+
+## Authentication (when implemented)
+
+- Passwords hashed with a standard algorithm (e.g. BCrypt/Argon2) — never plain text; never custom crypto.
+- Secure session or token handling; logout invalidates session; session expiry enforced.
+- Auth errors must not reveal sensitive details (user enumeration, stack traces, secrets).
+- Rate limiting / brute-force protection; secure password-reset flows.
+- Never expose authentication secrets in responses, logs, or URLs.
+
+## Input validation & injection
+
+Treat all input as untrusted. Protect against SQL injection, XSS (reflected in APIs that return HTML — prefer none), CSRF where session cookies apply, command injection, path traversal, SSRF, malicious uploads, parameter tampering.
+
+- Use JPA/parameterized queries — never concatenate user input into SQL.
+- Validate IDs, enums, ranges, and ownership (IDOR) on the server.
+
+## Secrets & config
+
+Never commit secrets. Use env/config for DB credentials and keys. Do not log secrets. If exposed, rotate immediately.
+
+## Data protection
+
+Use HTTPS/TLS for non-local deployments. Minimize storage of sensitive data. Do not put private data in logs, error messages, or URLs.
+
+## File uploads
+
+Validate type and size server-side. Do not trust client filename or MIME alone. Block executables where inappropriate. Store with generated names; prevent path traversal; do not expose private files publicly by default.
+
+## Error handling
+
+API clients get simple safe messages (`ResponseStatusException` with user-facing text). Log details server-side only. Never return stack traces, SQL, paths, or secrets.
+
+## CORS & APIs
+
+Keep CORS tight for production. Review every endpoint for auth, authz, and information disclosure.
+
+## Dependencies
+
+Use maintained libraries; avoid abandoned ones; check known vulnerabilities; do not add unnecessary packages.
+
+## Security testing (before “done”)
+
+Actively test: broken auth/authz, IDOR, XSS, injection, CSRF, SSRF, path traversal, unsafe uploads, session issues, rate-limit bypass, info disclosure, misconfigured CORS, exposed secrets, open sensitive endpoints — not only happy paths.
+
+## Production quality
+
+Remove debug endpoints, test credentials, and fake data from production builds. Fix critical/high issues before continuing unrelated features.
+
+## Status
+
+Full login / RBAC / rate limiting remain **backlog** until scheduled. New code must still follow these practices (safe ORM use, upload checks, safe errors, no secrets in repo).

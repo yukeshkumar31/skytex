@@ -39,7 +39,9 @@ Customer yarn + design (**paavu**) → mount on **loom** → weave **rolls** →
 - [ ] Challan PDF / print payload
 - [ ] Salary deductions and payslip export
 - [ ] Yarn inventory aggregates
-- [ ] Auth / roles
+- [ ] **Auth / RBAC:** login; workforce roles; fine-grained module permissions; actor audit on sensitive writes
+- [ ] **Security baseline:** session/token hardening, rate limiting, CSRF if cookie sessions, upload MIME/size hardening, safe API errors, no secrets in logs, dependency scans
+  - [x] Safe API errors + security headers + hardened cloth uploads + strip app-log stacks (no auth yet)
 - [ ] Durable file storage + PostgreSQL migrations for production
 - [ ] Metrics endpoints for floor dashboard
 - [ ] Loom utilization / production reports

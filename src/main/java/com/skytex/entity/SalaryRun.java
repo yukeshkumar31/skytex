@@ -15,11 +15,17 @@ public class SalaryRun {
     public static final String DRAFT = "DRAFT";
     public static final String FINALIZED = "FINALIZED";
 
+    public static final String WEEKLY = "WEEKLY";
+    public static final String MONTHLY = "MONTHLY";
+
     @Id
     private Long id;
 
     @Column(name = "run_no", nullable = false, unique = true)
     private String runNo;
+
+    @Column(name = "pay_period_type", nullable = false)
+    private String payPeriodType;
 
     @Column(name = "period_start", nullable = false)
     private LocalDate periodStart;
@@ -52,6 +58,14 @@ public class SalaryRun {
 
     public void setRunNo(String runNo) {
         this.runNo = runNo;
+    }
+
+    public String getPayPeriodType() {
+        return payPeriodType;
+    }
+
+    public void setPayPeriodType(String payPeriodType) {
+        this.payPeriodType = payPeriodType;
     }
 
     public LocalDate getPeriodStart() {

@@ -41,7 +41,9 @@ public class ClothImageController {
     public ResponseEntity<Resource> getFile(@PathVariable String storedName) {
         Resource resource = clothImageService.loadFile(storedName);
         return ResponseEntity.ok()
-                .header(HttpHeaders.CACHE_CONTROL, "max-age=86400")
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
+                .header("X-Content-Type-Options", "nosniff")
                 .contentType(mediaTypeFor(storedName))
                 .body(resource);
     }
@@ -53,9 +55,6 @@ public class ClothImageController {
         }
         if (lower.endsWith(".gif")) {
             return MediaType.IMAGE_GIF;
-        }
-        if (lower.endsWith(".svg")) {
-            return MediaType.parseMediaType("image/svg+xml");
         }
         if (lower.endsWith(".webp")) {
             return MediaType.parseMediaType("image/webp");

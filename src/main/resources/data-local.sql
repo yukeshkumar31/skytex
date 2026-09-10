@@ -106,10 +106,10 @@ VALUES (1, 'Local Co-op Bank', 'Sky Textile', '123456789012', 'COOP0001234', TRU
 INSERT INTO employee_id_sequence (id, next_value) VALUES (1, 7);
 INSERT INTO salary_run_id_sequence (id, next_value) VALUES (1, 1);
 
-INSERT INTO employees (id, employee_code, name, phone, role, employment_type, default_shift, weekly_wage, active, notes, created_at) VALUES
-    (1, 'EMP-001', 'Ravi Kumar', '9876500001', 'WEAVER', 'PERMANENT', 'DAY', 3900.00, TRUE, 'Loom 1–2 day shift', CURRENT_TIMESTAMP),
-    (2, 'EMP-002', 'Senthil M', '9876500002', 'WEAVER', 'PERMANENT', 'NIGHT', 4200.00, TRUE, 'Night shift weaver', CURRENT_TIMESTAMP),
-    (3, 'EMP-003', 'Murugan', '9876500003', 'ALTERNATE_WEAVER', 'TEMPORARY', 'DAY', 650.00, TRUE, 'Fills in for a day or two', CURRENT_TIMESTAMP),
-    (4, 'EMP-004', 'Karthik S', '9876500004', 'SUPERVISOR', 'PERMANENT', 'DAY', 5500.00, TRUE, 'Floor supervisor', CURRENT_TIMESTAMP),
-    (5, 'EMP-005', 'Priya R', '9876500005', 'MANAGER', 'PERMANENT', NULL, 8000.00, TRUE, 'Mill manager', CURRENT_TIMESTAMP),
-    (6, 'EMP-006', 'Velu P', '9876500006', 'ELECTRICIAN', 'PERMANENT', 'DAY', 4800.00, TRUE, 'Loom electrical maintenance', CURRENT_TIMESTAMP);
+INSERT INTO employees (id, employee_code, name, phone, role, employment_type, default_shift, pay_frequency, wage_rate, active, notes, created_at) VALUES
+    (1, 'EMP-001', 'Ravi Kumar', '9876500001', 'WEAVER', 'PERMANENT', 'DAY', 'WEEKLY', 3900.00, TRUE, 'Loom 1–2 day shift', CURRENT_TIMESTAMP),
+    (2, 'EMP-002', 'Senthil M', '9876500002', 'WEAVER', 'PERMANENT', 'NIGHT', 'WEEKLY', 4200.00, TRUE, 'Night shift weaver', CURRENT_TIMESTAMP),
+    (3, 'EMP-003', 'Murugan', '9876500003', 'ALTERNATE_WEAVER', 'TEMPORARY', 'DAY', 'DAILY', 650.00, TRUE, 'Fills in for a day or two — daily wage', CURRENT_TIMESTAMP),
+    (4, 'EMP-004', 'Karthik S', '9876500004', 'SUPERVISOR', 'PERMANENT', 'DAY', 'WEEKLY', 5500.00, TRUE, 'Floor supervisor', CURRENT_TIMESTAMP),
+    (5, 'EMP-005', 'Priya R', '9876500005', 'MANAGER', 'PERMANENT', NULL, 'MONTHLY', 32000.00, TRUE, 'Mill manager — monthly salary', CURRENT_TIMESTAMP),
+    (6, 'EMP-006', 'Velu P', '9876500006', 'ELECTRICIAN', 'PERMANENT', 'DAY', 'WEEKLY', 4800.00, TRUE, 'Loom electrical maintenance', CURRENT_TIMESTAMP);

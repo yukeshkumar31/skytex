@@ -1,0 +1,11 @@
+---
+description: API messages and locale-ready error text
+alwaysApply: true
+---
+
+# Localization-ready API messages
+
+- Prefer stable, user-safe error messages that can later map to localization keys on the client (or message codes + English default).
+- Avoid embedding highly technical English that cannot be translated cleanly.
+- Do not return localization keys as the only message without an English fallback.
+- Date/number formatting for reports may stay ISO/numeric in JSON; clients format for locale.

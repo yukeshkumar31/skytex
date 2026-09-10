@@ -4,12 +4,12 @@ import com.skytex.controller.CreateSalaryRunRequest;
 import com.skytex.controller.SalaryLineResponse;
 import com.skytex.controller.SalaryRunResponse;
 import com.skytex.entity.Employee;
-import com.skytex.entity.EmployeeAttendance;
+import com.skytex.entity.EmployeeShift;
 import com.skytex.entity.SalaryLine;
 import com.skytex.entity.SalaryRun;
 import com.skytex.entity.SalaryRunIdSequence;
-import com.skytex.repository.EmployeeAttendanceRepository;
 import com.skytex.repository.EmployeeRepository;
+import com.skytex.repository.EmployeeShiftRepository;
 import com.skytex.repository.SalaryLineRepository;
 import com.skytex.repository.SalaryRunIdSequenceRepository;
 import com.skytex.repository.SalaryRunRepository;
@@ -23,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -35,14 +36,13 @@ import java.util.stream.Collectors;
 public class SalaryRunService {
 
     private static final Logger log = LoggerFactory.getLogger(SalaryRunService.class);
-    private static final BigDecimal HALF_MULTIPLIER = new BigDecimal("0.5");
     public static final int WORKING_DAYS_PER_WEEK = 6;
 
     private final SalaryRunRepository salaryRunRepository;
     private final SalaryLineRepository salaryLineRepository;
     private final SalaryRunIdSequenceRepository salaryRunIdSequenceRepository;
     private final EmployeeRepository employeeRepository;
-    private final EmployeeAttendanceRepository attendanceRepository;
+    private final EmployeeShiftRepository shiftRepository;
     private final RollEventService rollEventService;
 
     public SalaryRunService(
@@ -50,13 +50,13 @@ public class SalaryRunService {
             SalaryLineRepository salaryLineRepository,
             SalaryRunIdSequenceRepository salaryRunIdSequenceRepository,
             EmployeeRepository employeeRepository,
-            EmployeeAttendanceRepository attendanceRepository,
+            EmployeeShiftRepository shiftRepository,
             RollEventService rollEventService) {
         this.salaryRunRepository = salaryRunRepository;
         this.salaryLineRepository = salaryLineRepository;
         this.salaryRunIdSequenceRepository = salaryRunIdSequenceRepository;
         this.employeeRepository = employeeRepository;
-        this.attendanceRepository = attendanceRepository;
+        this.shiftRepository = shiftRepository;
         this.rollEventService = rollEventService;
     }
 
@@ -73,17 +73,23 @@ public class SalaryRunService {
     @Transactional
     public SalaryRunResponse create(CreateSalaryRunRequest request) {
         if (request.getPeriodStart() == null || request.getPeriodEnd() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Weekly period start and end are required.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Period start and end are required.");
         }
         if (request.getPeriodStart().isAfter(request.getPeriodEnd())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Period start must be on or before end.");
         }
-        validateWeeklyPeriod(request.getPeriodStart(), request.getPeriodEnd());
+        String periodType = requiredPayPeriodType(request.getPayPeriodType());
+        if (SalaryRun.WEEKLY.equals(periodType)) {
+            validateWeeklyPeriod(request.getPeriodStart(), request.getPeriodEnd());
+        } else {
+            validateMonthlyPeriod(request.getPeriodStart(), request.getPeriodEnd());
+        }
 
         long id = nextRunId();
         SalaryRun run = new SalaryRun();
         run.setId(id);
         run.setRunNo(formatRunNo(id));
+        run.setPayPeriodType(periodType);
         run.setPeriodStart(request.getPeriodStart());
         run.setPeriodEnd(request.getPeriodEnd());
         run.setStatus(SalaryRun.DRAFT);
@@ -96,9 +102,9 @@ public class SalaryRunService {
                 RollEventService.SALARY_RUN_CREATED,
                 run.getRunNo(),
                 run.getId(),
-                "Weekly salary " + run.getRunNo() + " for "
+                periodType.toLowerCase() + " salary " + run.getRunNo() + " for "
                         + run.getPeriodStart() + " to " + run.getPeriodEnd());
-        log.info("Weekly salary run created: {}", run.getRunNo());
+        log.info("{} salary run created: {}", periodType, run.getRunNo());
         return toResponse(run);
     }
 
@@ -129,8 +135,19 @@ public class SalaryRunService {
                 RollEventService.SALARY_FINALIZED,
                 run.getRunNo(),
                 run.getId(),
-                "Weekly salary " + run.getRunNo() + " finalized");
+                run.getPayPeriodType().toLowerCase() + " salary " + run.getRunNo() + " finalized");
         return toResponse(run);
+    }
+
+    private String requiredPayPeriodType(String payPeriodType) {
+        if (!StringUtils.hasText(payPeriodType)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pay period type is required (WEEKLY or MONTHLY).");
+        }
+        String normalized = payPeriodType.trim().toUpperCase();
+        if (!SalaryRun.WEEKLY.equals(normalized) && !SalaryRun.MONTHLY.equals(normalized)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pay period type must be WEEKLY or MONTHLY.");
+        }
+        return normalized;
     }
 
     private void validateWeeklyPeriod(LocalDate start, LocalDate end) {
@@ -142,39 +159,38 @@ public class SalaryRunService {
         }
     }
 
+    private void validateMonthlyPeriod(LocalDate start, LocalDate end) {
+        if (start.getMonth() != end.getMonth() || start.getYear() != end.getYear()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Monthly salary period must fall within a single calendar month.");
+        }
+    }
+
     private void buildLines(SalaryRun run) {
-        List<EmployeeAttendance> attendance = attendanceRepository
+        List<EmployeeShift> shifts = shiftRepository
                 .findByWorkDateBetweenOrderByWorkDateDescEmployeeIdAsc(
                         run.getPeriodStart(), run.getPeriodEnd());
-        Map<Long, List<EmployeeAttendance>> byEmployee = attendance.stream()
-                .collect(Collectors.groupingBy(EmployeeAttendance::getEmployeeId));
-
-        BigDecimal dailyDivisor = BigDecimal.valueOf(WORKING_DAYS_PER_WEEK);
+        Map<Long, List<EmployeeShift>> byEmployee = shifts.stream()
+                .collect(Collectors.groupingBy(EmployeeShift::getEmployeeId));
 
         for (Employee employee : employeeRepository.findAllByOrderByNameAsc()) {
-            List<EmployeeAttendance> rows = byEmployee.getOrDefault(employee.getId(), List.of());
-            int present = 0;
-            int half = 0;
-            int absent = 0;
-            for (EmployeeAttendance row : rows) {
-                switch (row.getStatus()) {
-                    case EmployeeAttendance.PRESENT -> present++;
-                    case EmployeeAttendance.HALF_DAY -> half++;
-                    case EmployeeAttendance.ABSENT, EmployeeAttendance.LEAVE -> absent++;
-                    default -> {
-                    }
-                }
+            if (!includedInRun(employee, run.getPayPeriodType())) {
+                continue;
             }
 
+            List<EmployeeShift> rows = byEmployee.getOrDefault(employee.getId(), List.of());
             if (rows.isEmpty() && !employee.isActive()) {
                 continue;
             }
 
-            BigDecimal dailyWage = employee.getWeeklyWage()
-                    .divide(dailyDivisor, 4, RoundingMode.HALF_UP);
-            BigDecimal paidDays = BigDecimal.valueOf(present)
-                    .add(HALF_MULTIPLIER.multiply(BigDecimal.valueOf(half)));
-            BigDecimal gross = dailyWage.multiply(paidDays).setScale(2, RoundingMode.HALF_UP);
+            int shiftsWorked = rows.size();
+            BigDecimal hoursWorked = rows.stream()
+                    .map(shift -> EmployeeShiftService.hoursBetween(shift.getStartTime(), shift.getEndTime()))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal paidDays = BigDecimal.valueOf(shiftsWorked);
+            BigDecimal gross = calculateGross(
+                    employee, paidDays, run.getPeriodStart(), run.getPeriodEnd());
             BigDecimal deductions = BigDecimal.ZERO;
             BigDecimal net = gross.subtract(deductions).setScale(2, RoundingMode.HALF_UP);
 
@@ -188,15 +204,58 @@ public class SalaryRunService {
             line.setEmployeeCode(employee.getEmployeeCode());
             line.setEmployeeName(employee.getName());
             line.setEmployeeRole(employee.getRole());
-            line.setDaysPresent(present);
-            line.setDaysHalf(half);
-            line.setDaysAbsent(absent);
-            line.setWeeklyWage(employee.getWeeklyWage());
+            line.setShiftsWorked(shiftsWorked);
+            line.setHoursWorked(hoursWorked);
+            line.setPayFrequency(employee.getPayFrequency());
+            line.setWageRate(employee.getWageRate());
             line.setGrossAmount(gross);
             line.setDeductions(deductions);
             line.setNetAmount(net);
             salaryLineRepository.save(line);
         }
+    }
+
+    static boolean includedInRun(Employee employee, String payPeriodType) {
+        return switch (payPeriodType) {
+            case SalaryRun.WEEKLY -> Employee.DAILY.equals(employee.getPayFrequency())
+                    || Employee.WEEKLY.equals(employee.getPayFrequency());
+            case SalaryRun.MONTHLY -> Employee.MONTHLY.equals(employee.getPayFrequency());
+            default -> false;
+        };
+    }
+
+    static BigDecimal calculateGross(
+            Employee employee,
+            BigDecimal paidDays,
+            LocalDate periodStart,
+            LocalDate periodEnd) {
+        BigDecimal gross = switch (employee.getPayFrequency()) {
+            case Employee.DAILY -> employee.getWageRate().multiply(paidDays);
+            case Employee.WEEKLY -> employee.getWageRate()
+                    .multiply(paidDays)
+                    .divide(BigDecimal.valueOf(WORKING_DAYS_PER_WEEK), 4, RoundingMode.HALF_UP);
+            case Employee.MONTHLY -> {
+                int workingDays = workingDaysInPeriod(periodStart, periodEnd);
+                if (workingDays == 0) {
+                    yield BigDecimal.ZERO;
+                }
+                yield employee.getWageRate()
+                        .multiply(paidDays)
+                        .divide(BigDecimal.valueOf(workingDays), 4, RoundingMode.HALF_UP);
+            }
+            default -> BigDecimal.ZERO;
+        };
+        return gross.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    static int workingDaysInPeriod(LocalDate start, LocalDate end) {
+        int count = 0;
+        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+            if (date.getDayOfWeek() != DayOfWeek.SUNDAY) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private SalaryRunResponse toResponse(SalaryRun run) {
@@ -215,6 +274,7 @@ public class SalaryRunService {
         SalaryRunResponse response = new SalaryRunResponse();
         response.setId(run.getId());
         response.setRunNo(run.getRunNo());
+        response.setPayPeriodType(run.getPayPeriodType());
         response.setPeriodStart(run.getPeriodStart());
         response.setPeriodEnd(run.getPeriodEnd());
         response.setStatus(run.getStatus());
@@ -235,10 +295,10 @@ public class SalaryRunService {
         response.setEmployeeCode(line.getEmployeeCode());
         response.setEmployeeName(line.getEmployeeName());
         response.setEmployeeRole(line.getEmployeeRole());
-        response.setDaysPresent(line.getDaysPresent());
-        response.setDaysHalf(line.getDaysHalf());
-        response.setDaysAbsent(line.getDaysAbsent());
-        response.setWeeklyWage(line.getWeeklyWage());
+        response.setShiftsWorked(line.getShiftsWorked());
+        response.setHoursWorked(line.getHoursWorked());
+        response.setPayFrequency(line.getPayFrequency());
+        response.setWageRate(line.getWageRate());
         response.setGrossAmount(line.getGrossAmount());
         response.setDeductions(line.getDeductions());
         response.setNetAmount(line.getNetAmount());

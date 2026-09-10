@@ -1,9 +1,13 @@
 package com.skytex.controller;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
-public class EmployeeAttendanceResponse {
+public class EmployeeShiftResponse {
 
     private Long id;
     private Long employeeId;
@@ -11,11 +15,12 @@ public class EmployeeAttendanceResponse {
     private String employeeName;
     private String employeeRole;
     private LocalDate workDate;
-    private String shiftType;
-    private String status;
-    private String loomNumber;
+    private LocalTime startTime;
+    private LocalTime endTime;
+    private BigDecimal hoursWorked;
+    private List<String> loomNumbers = new ArrayList<>();
     private String notes;
-    private Instant markedAt;
+    private Instant createdAt;
 
     public Long getId() {
         return id;
@@ -65,28 +70,36 @@ public class EmployeeAttendanceResponse {
         this.workDate = workDate;
     }
 
-    public String getShiftType() {
-        return shiftType;
+    public LocalTime getStartTime() {
+        return startTime;
     }
 
-    public void setShiftType(String shiftType) {
-        this.shiftType = shiftType;
+    public void setStartTime(LocalTime startTime) {
+        this.startTime = startTime;
     }
 
-    public String getStatus() {
-        return status;
+    public LocalTime getEndTime() {
+        return endTime;
     }
 
-    public void setStatus(String status) {
-        this.status = status;
+    public void setEndTime(LocalTime endTime) {
+        this.endTime = endTime;
     }
 
-    public String getLoomNumber() {
-        return loomNumber;
+    public BigDecimal getHoursWorked() {
+        return hoursWorked;
     }
 
-    public void setLoomNumber(String loomNumber) {
-        this.loomNumber = loomNumber;
+    public void setHoursWorked(BigDecimal hoursWorked) {
+        this.hoursWorked = hoursWorked;
+    }
+
+    public List<String> getLoomNumbers() {
+        return loomNumbers;
+    }
+
+    public void setLoomNumbers(List<String> loomNumbers) {
+        this.loomNumbers = loomNumbers;
     }
 
     public String getNotes() {
@@ -97,11 +110,11 @@ public class EmployeeAttendanceResponse {
         this.notes = notes;
     }
 
-    public Instant getMarkedAt() {
-        return markedAt;
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
-    public void setMarkedAt(Instant markedAt) {
-        this.markedAt = markedAt;
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
     }
 }

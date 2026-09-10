@@ -30,6 +30,12 @@ public class Employee {
     public static final List<String> EMPLOYMENT_TYPES = List.of(PERMANENT, TEMPORARY);
     public static final List<String> SHIFTS = List.of(DAY, NIGHT);
 
+    public static final String DAILY = "DAILY";
+    public static final String WEEKLY = "WEEKLY";
+    public static final String MONTHLY = "MONTHLY";
+
+    public static final List<String> PAY_FREQUENCIES = List.of(DAILY, WEEKLY, MONTHLY);
+
     @Id
     private Long id;
 
@@ -50,8 +56,11 @@ public class Employee {
     @Column(name = "default_shift")
     private String defaultShift;
 
-    @Column(name = "weekly_wage", nullable = false)
-    private BigDecimal weeklyWage;
+    @Column(name = "pay_frequency", nullable = false)
+    private String payFrequency;
+
+    @Column(name = "wage_rate", nullable = false)
+    private BigDecimal wageRate;
 
     @Column(nullable = false)
     private boolean active;
@@ -117,12 +126,20 @@ public class Employee {
         this.defaultShift = defaultShift;
     }
 
-    public BigDecimal getWeeklyWage() {
-        return weeklyWage;
+    public String getPayFrequency() {
+        return payFrequency;
     }
 
-    public void setWeeklyWage(BigDecimal weeklyWage) {
-        this.weeklyWage = weeklyWage;
+    public void setPayFrequency(String payFrequency) {
+        this.payFrequency = payFrequency;
+    }
+
+    public BigDecimal getWageRate() {
+        return wageRate;
+    }
+
+    public void setWageRate(BigDecimal wageRate) {
+        this.wageRate = wageRate;
     }
 
     public boolean isActive() {

@@ -9,7 +9,8 @@ public class EmployeeRequest {
     private String role;
     private String employmentType;
     private String defaultShift;
-    private BigDecimal weeklyWage;
+    private String payFrequency;
+    private BigDecimal wageRate;
     private Boolean active;
     private String notes;
 
@@ -53,12 +54,20 @@ public class EmployeeRequest {
         this.defaultShift = defaultShift;
     }
 
-    public BigDecimal getWeeklyWage() {
-        return weeklyWage;
+    public String getPayFrequency() {
+        return payFrequency;
     }
 
-    public void setWeeklyWage(BigDecimal weeklyWage) {
-        this.weeklyWage = weeklyWage;
+    public void setPayFrequency(String payFrequency) {
+        this.payFrequency = payFrequency;
+    }
+
+    public BigDecimal getWageRate() {
+        return wageRate;
+    }
+
+    public void setWageRate(BigDecimal wageRate) {
+        this.wageRate = wageRate;
     }
 
     public Boolean getActive() {

@@ -1,5 +1,7 @@
 package com.skytex.logging;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.time.Instant;
 
 public class AppLogEntry {
@@ -63,6 +65,7 @@ public class AppLogEntry {
         this.message = message;
     }
 
+    @JsonIgnore
     public String getStackTrace() {
         return stackTrace;
     }

@@ -6,11 +6,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 
 public interface PaavuCutRepository extends JpaRepository<PaavuCut, Long> {
 
     List<PaavuCut> findByPaavuIdOrderByCreatedAtDescIdDesc(Long paavuId);
+
+    List<PaavuCut> findByCreatedAtBetweenOrderByCreatedAtDesc(Instant from, Instant to);
 
     @Query("select coalesce(sum(c.meters), 0) from PaavuCut c where c.paavuId = :paavuId")
     BigDecimal sumMetersByPaavuId(@Param("paavuId") Long paavuId);

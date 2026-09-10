@@ -10,6 +10,7 @@ public class SalaryRunResponse {
 
     private Long id;
     private String runNo;
+    private String payPeriodType;
     private LocalDate periodStart;
     private LocalDate periodEnd;
     private String status;
@@ -35,6 +36,14 @@ public class SalaryRunResponse {
 
     public void setRunNo(String runNo) {
         this.runNo = runNo;
+    }
+
+    public String getPayPeriodType() {
+        return payPeriodType;
+    }
+
+    public void setPayPeriodType(String payPeriodType) {
+        this.payPeriodType = payPeriodType;
     }
 
     public LocalDate getPeriodStart() {
