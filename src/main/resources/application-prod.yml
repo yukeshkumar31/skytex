@@ -1,0 +1,9 @@
+# Mill / production laptop profile — PostgreSQL only (no H2).
+# Schema is applied by Postgres init scripts (db/runtime/), not Hibernate.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
