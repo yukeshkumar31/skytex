@@ -15,4 +15,8 @@ public interface LoomAssignmentRepository extends JpaRepository<LoomAssignment, 
     List<LoomAssignment> findByLoomNumberOrderByStartedAtDesc(String loomNumber);
 
     List<LoomAssignment> findAllByOrderByStartedAtDesc();
+
+    void deleteByPaavuId(Long paavuId);
+
+    void deleteByLoomNumber(String loomNumber);
 }

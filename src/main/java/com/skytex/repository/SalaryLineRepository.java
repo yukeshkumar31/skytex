@@ -10,4 +10,6 @@ public interface SalaryLineRepository extends JpaRepository<SalaryLine, Long> {
     List<SalaryLine> findBySalaryRunIdOrderByEmployeeNameAsc(Long salaryRunId);
 
     void deleteBySalaryRunId(Long salaryRunId);
+
+    long countByEmployeeId(Long employeeId);
 }

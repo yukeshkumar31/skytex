@@ -13,6 +13,8 @@ public interface PaavuCutRepository extends JpaRepository<PaavuCut, Long> {
 
     List<PaavuCut> findByPaavuIdOrderByCreatedAtDescIdDesc(Long paavuId);
 
+    void deleteByPaavuId(Long paavuId);
+
     List<PaavuCut> findByCreatedAtBetweenOrderByCreatedAtDesc(Instant from, Instant to);
 
     @Query("select coalesce(sum(c.meters), 0) from PaavuCut c where c.paavuId = :paavuId")

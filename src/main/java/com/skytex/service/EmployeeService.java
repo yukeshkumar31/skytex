@@ -5,6 +5,8 @@ import com.skytex.entity.Employee;
 import com.skytex.entity.EmployeeIdSequence;
 import com.skytex.repository.EmployeeIdSequenceRepository;
 import com.skytex.repository.EmployeeRepository;
+import com.skytex.repository.EmployeeShiftRepository;
+import com.skytex.repository.SalaryLineRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -24,14 +26,20 @@ public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
     private final EmployeeIdSequenceRepository employeeIdSequenceRepository;
+    private final EmployeeShiftRepository employeeShiftRepository;
+    private final SalaryLineRepository salaryLineRepository;
     private final RollEventService rollEventService;
 
     public EmployeeService(
             EmployeeRepository employeeRepository,
             EmployeeIdSequenceRepository employeeIdSequenceRepository,
+            EmployeeShiftRepository employeeShiftRepository,
+            SalaryLineRepository salaryLineRepository,
             RollEventService rollEventService) {
         this.employeeRepository = employeeRepository;
         this.employeeIdSequenceRepository = employeeIdSequenceRepository;
+        this.employeeShiftRepository = employeeShiftRepository;
+        this.salaryLineRepository = salaryLineRepository;
         this.rollEventService = rollEventService;
     }
 
@@ -85,6 +93,28 @@ public class EmployeeService {
                 saved.getId(),
                 "Employee " + saved.getName() + " updated");
         return saved;
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        Employee employee = get(id);
+        if (employeeShiftRepository.countByEmployeeId(id) > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete staff with shift logs. Mark them inactive instead.");
+        }
+        if (salaryLineRepository.countByEmployeeId(id) > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete staff who appear on a salary run. Mark them inactive instead.");
+        }
+        employeeRepository.delete(employee);
+        rollEventService.logPaavuEvent(
+                RollEventService.EMPLOYEE_DELETED,
+                employee.getEmployeeCode(),
+                employee.getId(),
+                "Employee " + employee.getName() + " deleted");
+        log.info("Employee deleted: {} ({})", employee.getEmployeeCode(), employee.getName());
     }
 
     public static String formatEmployeeCode(long id) {

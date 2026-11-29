@@ -11,7 +11,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -81,5 +83,13 @@ class LoomControllerTest {
         mockMvc.perform(post("/api/looms/L-01/unload"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IDLE"));
+    }
+
+    @Test
+    void delete_returnsNoContent() throws Exception {
+        doNothing().when(loomService).delete("L-05");
+
+        mockMvc.perform(delete("/api/looms/L-05"))
+                .andExpect(status().isNoContent());
     }
 }

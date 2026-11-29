@@ -5,6 +5,7 @@ import com.skytex.controller.LoomStatusResponse;
 import com.skytex.entity.Loom;
 import com.skytex.entity.LoomAssignment;
 import com.skytex.entity.Paavu;
+import com.skytex.repository.EmployeeShiftLoomRepository;
 import com.skytex.repository.LoomAssignmentRepository;
 import com.skytex.repository.LoomRepository;
 import com.skytex.repository.PaavuRepository;
@@ -35,6 +36,7 @@ public class LoomService {
     private final PaavuRepository paavuRepository;
     private final LoomAssignmentRepository loomAssignmentRepository;
     private final RollRepository rollRepository;
+    private final EmployeeShiftLoomRepository employeeShiftLoomRepository;
     private final RollEventService rollEventService;
 
     public LoomService(
@@ -42,11 +44,13 @@ public class LoomService {
             PaavuRepository paavuRepository,
             LoomAssignmentRepository loomAssignmentRepository,
             RollRepository rollRepository,
+            EmployeeShiftLoomRepository employeeShiftLoomRepository,
             RollEventService rollEventService) {
         this.loomRepository = loomRepository;
         this.paavuRepository = paavuRepository;
         this.loomAssignmentRepository = loomAssignmentRepository;
         this.rollRepository = rollRepository;
+        this.employeeShiftLoomRepository = employeeShiftLoomRepository;
         this.rollEventService = rollEventService;
     }
 
@@ -90,6 +94,30 @@ public class LoomService {
                 "Loom " + loomNumber + " (" + loom.getName() + ") added");
         log.info("Loom created: {} — {}", loomNumber, loom.getName());
         return toStatus(loom);
+    }
+
+    @Transactional
+    public void delete(String loomNumber) {
+        Loom loom = loomRepository.findById(loomNumber)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Loom not found."));
+        if (loom.getCurrentPaavuId() != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Unload the paavu before deleting this loom.");
+        }
+        if (employeeShiftLoomRepository.countByLoomNumber(loom.getLoomNumber()) > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete a loom that is on shift logs.");
+        }
+        loomAssignmentRepository.deleteByLoomNumber(loom.getLoomNumber());
+        loomRepository.delete(loom);
+        rollEventService.logPaavuEvent(
+                RollEventService.LOOM_DELETED,
+                loom.getLoomNumber(),
+                null,
+                "Loom " + loom.getLoomNumber() + " (" + loom.getName() + ") deleted");
+        log.info("Loom deleted: {}", loom.getLoomNumber());
     }
 
     @Transactional

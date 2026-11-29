@@ -8,4 +8,6 @@ import java.util.List;
 public interface BillLineRepository extends JpaRepository<BillLine, Long> {
 
     List<BillLine> findByBillIdOrderByIdAsc(Long billId);
+
+    boolean existsByPaavuId(Long paavuId);
 }

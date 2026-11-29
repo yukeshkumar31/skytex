@@ -27,7 +27,10 @@ public class RollEventService {
     public static final String DELIVERY_CHALLAN = "DELIVERY_CHALLAN";
     public static final String STATUS_UPDATED = "STATUS_UPDATED";
     public static final String PAAVU_CREATED = "PAAVU_CREATED";
+    public static final String PAAVU_DELETED = "PAAVU_DELETED";
     public static final String PAAVU_STATUS = "PAAVU_STATUS";
+    public static final String LOOM_DELETED = "LOOM_DELETED";
+    public static final String EMPLOYEE_DELETED = "EMPLOYEE_DELETED";
     public static final String YARN_RECEIVED = "YARN_RECEIVED";
     public static final String FIRST_PIECE = "FIRST_PIECE";
     public static final String LOOM_LOADED = "LOOM_LOADED";

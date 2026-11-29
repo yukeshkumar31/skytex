@@ -16,7 +16,9 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -80,6 +82,14 @@ class PaavuControllerTest {
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.paavu_code").value("PAAVU-004"));
+    }
+
+    @Test
+    void delete_returnsNoContent() throws Exception {
+        doNothing().when(paavuService).delete(4L);
+
+        mockMvc.perform(delete("/api/paavus/4"))
+                .andExpect(status().isNoContent());
     }
 
     @Test

@@ -8,4 +8,6 @@ import java.util.List;
 public interface PaavuYarnRepository extends JpaRepository<PaavuYarn, Long> {
 
     List<PaavuYarn> findByPaavuIdOrderByIdAsc(Long paavuId);
+
+    void deleteByPaavuId(Long paavuId);
 }

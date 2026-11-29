@@ -13,9 +13,13 @@ import com.skytex.entity.Paavu;
 import com.skytex.entity.PaavuIdSequence;
 import com.skytex.entity.PaavuYarn;
 import com.skytex.entity.YarnReceipt;
+import com.skytex.repository.BillLineRepository;
+import com.skytex.repository.BillPaavuRepository;
 import com.skytex.repository.CustomerRepository;
 import com.skytex.repository.DesignRepository;
+import com.skytex.repository.LoomAssignmentRepository;
 import com.skytex.repository.LoomRepository;
+import com.skytex.repository.PaavuCutRepository;
 import com.skytex.repository.PaavuIdSequenceRepository;
 import com.skytex.repository.PaavuRepository;
 import com.skytex.repository.PaavuYarnRepository;
@@ -48,6 +52,10 @@ public class PaavuService {
     private final ClothImageService clothImageService;
     private final RollRepository rollRepository;
     private final LoomRepository loomRepository;
+    private final LoomAssignmentRepository loomAssignmentRepository;
+    private final PaavuCutRepository paavuCutRepository;
+    private final BillPaavuRepository billPaavuRepository;
+    private final BillLineRepository billLineRepository;
     private final RollEventService rollEventService;
 
     public PaavuService(
@@ -60,6 +68,10 @@ public class PaavuService {
             ClothImageService clothImageService,
             RollRepository rollRepository,
             LoomRepository loomRepository,
+            LoomAssignmentRepository loomAssignmentRepository,
+            PaavuCutRepository paavuCutRepository,
+            BillPaavuRepository billPaavuRepository,
+            BillLineRepository billLineRepository,
             RollEventService rollEventService) {
         this.paavuRepository = paavuRepository;
         this.paavuYarnRepository = paavuYarnRepository;
@@ -70,6 +82,10 @@ public class PaavuService {
         this.clothImageService = clothImageService;
         this.rollRepository = rollRepository;
         this.loomRepository = loomRepository;
+        this.loomAssignmentRepository = loomAssignmentRepository;
+        this.paavuCutRepository = paavuCutRepository;
+        this.billPaavuRepository = billPaavuRepository;
+        this.billLineRepository = billLineRepository;
         this.rollEventService = rollEventService;
     }
 
@@ -134,6 +150,41 @@ public class PaavuService {
                 "Paavu " + paavu.getPaavuCode() + " status " + previous + " → " + next);
         log.info("Paavu {} status {} → {}", paavu.getPaavuCode(), previous, next);
         return getDetail(paavu.getId());
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        Paavu paavu = paavuRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paavu not found."));
+        if (loomRepository.findByCurrentPaavuId(paavu.getId()).isPresent()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Unload this paavu from the loom before deleting it.");
+        }
+        long rolls = rollRepository.countByPaavuId(paavu.getId());
+        if (rolls > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete a paavu that already has rolls.");
+        }
+        if (billPaavuRepository.findFirstByPaavuId(paavu.getId()).isPresent()
+                || billLineRepository.existsByPaavuId(paavu.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete a paavu that is on a bill.");
+        }
+
+        paavuCutRepository.deleteByPaavuId(paavu.getId());
+        yarnReceiptRepository.deleteByPaavuId(paavu.getId());
+        paavuYarnRepository.deleteByPaavuId(paavu.getId());
+        loomAssignmentRepository.deleteByPaavuId(paavu.getId());
+        paavuRepository.delete(paavu);
+        rollEventService.logPaavuEvent(
+                RollEventService.PAAVU_DELETED,
+                paavu.getPaavuCode(),
+                paavu.getId(),
+                "Paavu " + paavu.getPaavuCode() + " deleted");
+        log.info("Paavu deleted: {}", paavu.getPaavuCode());
     }
 
     @Transactional

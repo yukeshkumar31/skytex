@@ -13,4 +13,6 @@ public interface EmployeeShiftLoomRepository extends JpaRepository<EmployeeShift
     List<EmployeeShiftLoom> findByShiftIdInOrderByLoomNumberAsc(Collection<Long> shiftIds);
 
     void deleteByShiftId(Long shiftId);
+
+    long countByLoomNumber(String loomNumber);
 }

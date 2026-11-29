@@ -15,4 +15,6 @@ public interface EmployeeShiftRepository extends JpaRepository<EmployeeShift, Lo
             Long employeeId, LocalDate from, LocalDate to);
 
     Optional<EmployeeShift> findByEmployeeIdAndWorkDate(Long employeeId, LocalDate workDate);
+
+    long countByEmployeeId(Long employeeId);
 }
